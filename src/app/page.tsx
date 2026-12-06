@@ -30,7 +30,9 @@ export default function Home(){
  const [invoiceOrder,setInvoiceOrder]=useState<any>(null);
  const [invoiceDraft,setInvoiceDraft]=useState({invoiceLink:"",invoiceNumber:"",invoiceDateTime:""});
  const [invoiceBusy,setInvoiceBusy]=useState(false);
- const [contentDraft,setContentDraft]=useState({title:"",description:"",images:"",attributes:"[]"});\n const [variantMetaDrafts,setVariantMetaDrafts]=useState<Record<string,any>>({});\n const [deliveryDrafts,setDeliveryDrafts]=useState<Record<string,string>>({});
+ const [contentDraft,setContentDraft]=useState({title:"",description:"",images:"",attributes:"[]"});
+ const [variantMetaDrafts,setVariantMetaDrafts]=useState<Record<string,any>>({});
+ const [deliveryDrafts,setDeliveryDrafts]=useState<Record<string,string>>({});
  useEffect(()=>{testConnection()},[]);
  async function testConnection(){setBusy("connection");setError("");try{const r=await fetch("/api/trendyol/connection");const d=await r.json();setConnected(Boolean(d.ok));setConnection(d.ok?"Bağlandı":d.message||"Bağlantı kurulamadı");}catch{setConnected(false);setConnection("Bağlantı kontrol edilemedi");}finally{setBusy("");}}
  async function queryProducts(){setBusy("products");setError("");setMessage("");try{const r=await fetch("/api/trendyol/products?page=0&size=100");const d=await r.json();if(!r.ok)throw new Error(d.error||"Ürünler alınamadı");const list=Array.isArray(d)?d:(d.content||d.products||d.items||[]);setProducts(list);setTab("Ürünler");setMessage(`${list.length} ana ürün ve ${Number(d.totalVariants||list.reduce((n:number,p:Product)=>n+p.variants.length,0))} varyant getirildi.`);}catch(e:any){setError(e.message);}finally{setBusy("");}}
