@@ -59,3 +59,9 @@
 .storeAnnouncement{text-align:center;padding:8px 12px;font-size:9px;letter-spacing:.12em;font-weight:700}
 .previewFaq p{font-size:11px;line-height:1.8;opacity:.75;margin-top:10px}
 @media(max-width:700px){.designPresetGrid{grid-template-columns:1fr}.previewDeviceBar{align-items:flex-start;flex-direction:column}.previewDeviceBar>div{width:100%}.previewDeviceBar button{flex:1}.storePreviewFrame.tablet{max-width:100%}.storePreviewFrame.mobile{max-width:100%}}
+
+
+.designFileActions{display:flex;gap:7px;flex-wrap:wrap}
+.designFileActions button{border:1px solid #d8dce1;background:#fff;border-radius:9px;padding:10px 11px;font-size:11px;font-weight:700;color:#343b43}
+.designFileActions button:hover{border-color:#a58c56;background:#faf9f6}
+@media(max-width:700px){.designFileActions{width:100%}.designFileActions button{flex:1;min-width:0;padding:10px 8px;font-size:10px}}
