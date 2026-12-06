@@ -50,6 +50,7 @@ function groupProducts(variants: AnyRecord[]) {
         brand: variant.brand,
         category: variant.category,
         images: variant.images,
+        description: variant.description,
         variants: [],
       });
     }
