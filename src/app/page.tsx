@@ -106,7 +106,7 @@ export default function Home(){
   const tracking=String(order.cargoTrackingNumber||"").trim();
   const carrier=String(order.cargoProviderName||order.cargoCompany||"");
   if(!id||!tracking){setError("Ortak etiket için paket kimliği ve Trendyol cargoTrackingNumber bilgisi gerekli.");return;}
-  if(!/tex|trendyol\\s*express|aras/i.test(carrier)){setError("Ortak etiket yalnızca TEX veya Aras Kargo gönderilerinde desteklenir.");return;}
+  if(!/tex|trendyol\s*express|aras/i.test(carrier)){setError("Ortak etiket yalnızca TEX veya Aras Kargo gönderilerinde desteklenir.");return;}
   if(!window.confirm("Yalnızca Trendyol öder modelindeki TEX/Aras gönderileri için ZPL ortak kargo etiketi talep edilecektir. Bu gönderinin bu koşulları sağladığını onaylıyor musun?"))return;
   setBusy("label-"+id);setError("");setMessage("");
   try{
