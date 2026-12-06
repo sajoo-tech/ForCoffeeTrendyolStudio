@@ -88,3 +88,11 @@
 .designOrderList button:disabled{opacity:.3;cursor:not-allowed}
 
 .previewProductImage img{display:block;width:100%;height:100%;object-fit:cover;max-height:100%;}
+
+/* Fine-grained hero alignment controls for the live storefront preview */
+.storePreviewHero.align-center>div:first-child{text-align:center;margin-inline:auto}
+.storePreviewHero.align-center>div:first-child h2,.storePreviewHero.align-center>div:first-child p{margin-inline:auto}
+.storePreviewHero.align-right{flex-direction:row-reverse;text-align:right}
+.storePreviewHero.align-right>div:first-child{margin-left:auto}
+.storePreviewHero.align-right>div:first-child h2,.storePreviewHero.align-right>div:first-child p{margin-left:auto}
+.storePreviewHero.align-right .previewArt{margin-left:0}
