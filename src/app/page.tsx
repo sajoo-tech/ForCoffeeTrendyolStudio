@@ -302,7 +302,7 @@ export default function Home(){
         <label>Mağaza bölge kodu<input value={(trackingDrafts[String(o.shipmentPackageId)]||{region:"TR"}).region} onChange={e=>setTrackingDrafts(s=>({...s,[String(o.shipmentPackageId)]:{number:s[String(o.shipmentPackageId)]?.number||"",provider:s[String(o.shipmentPackageId)]?.provider||String(o.cargoProviderCode||""),region:e.target.value}}))}/></label>
         <button className="contentPrepare" disabled={!!busy||o.status!=="Picking"} onClick={()=>updateTracking(o)}>{busy==="tracking-"+o.shipmentPackageId?"Gönderiliyor…":"Takip numarasını Trendyol'a gönder"}</button>
        </div>
-       {/tex|trendyol\\s*express|aras/i.test(String(o.cargoProviderName||o.cargoCompany||""))&&o.cargoTrackingNumber&&(
+       {/tex|trendyol\s*express|aras/i.test(String(o.cargoProviderName||o.cargoCompany||""))&&o.cargoTrackingNumber&&(
         <div className="trackingEditor"><div><b>Ortak kargo etiketi</b><small>Yalnızca Trendyol öder modelindeki TEX / Aras gönderileri. Çıktı ZPL formatındadır.</small></div><button className="contentPrepare" disabled={!!busy} onClick={()=>requestCommonLabel(o)}>{busy==="label-"+o.shipmentPackageId?"Etiket talep ediliyor…":"ZPL ortak etiketi talep et ve indir"}</button></div>
        )}
        <h4>Sipariş kalemleri</h4>
