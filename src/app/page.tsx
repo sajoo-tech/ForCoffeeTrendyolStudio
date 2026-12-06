@@ -5,6 +5,7 @@ import { Activity, ArrowDownToLine, CheckCircle2, ChevronRight, CircleAlert, Cli
 type Variant = { barcode?:string; title?:string; stockCode?:string; quantity?:number; salePrice?:number; listPrice?:number; attributes?:any[]; [key:string]:any };
 type Product = { groupId:string; title:string; variantCount:number; totalStock:number; minPrice?:number|null; maxPrice?:number|null; variants:Variant[]; [key:string]:any };
 type Order = { orderNumber?:string; shipmentPackageId?:number; status?:string; customerFirstName?:string; customerLastName?:string; packageTotalPrice?:number; orderDate?:number; lines?:any[]; [key:string]:any };
+const dateInputValue=(date:Date)=>{const y=date.getFullYear();const m=String(date.getMonth()+1).padStart(2,"0");const d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;};
 const money=(n:any)=>Number.isFinite(Number(n))?new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)):"—";
 export default function Home(){
  const [tab,setTab]=useState("Genel Bakış");
@@ -18,7 +19,9 @@ export default function Home(){
  const [salesBusy,setSalesBusy]=useState(false);
  const [drafts,setDrafts]=useState<Record<string,{quantity:string;salePrice:string;listPrice:string}>>({});
  const [orders,setOrders]=useState<Order[]>([]);
- const [orderStatus,setOrderStatus]=useState("Created");
+ const [orderStatus,setOrderStatus]=useState("all");
+ const [orderEndDate,setOrderEndDate]=useState(()=>dateInputValue(new Date()));
+ const [orderStartDate,setOrderStartDate]=useState(()=>{const d=new Date();d.setDate(d.getDate()-29);return dateInputValue(d);});
  const [expandedOrderId,setExpandedOrderId]=useState<string>("");
  const [trackingDrafts,setTrackingDrafts]=useState<Record<string,{number:string;provider:string;region:string}>>({});
  const [busy,setBusy]=useState("");
@@ -81,7 +84,7 @@ export default function Home(){
  async function prepareVariantMeta(){if(!selectedProduct)return;const items:any[]=[];for(const v of selectedProduct.variants){if(!v.barcode)continue;const d=variantMetaDrafts[v.barcode]||{};const item:any={barcode:v.barcode};for(const key of ["stockCode","origin","lotNumber","locationBasedDelivery"])if(d[key]!==undefined&&d[key]!==""&&d[key]!==v[key])item[key]=d[key];for(const key of ["vatRate","dimensionalWeight"])if(d[key]!==""&&Number(d[key])!==Number(v[key]))item[key]=Number(d[key]);if(Object.keys(item).length>1)items.push(item);}if(!items.length){setError("Varyant bilgilerinde değişiklik yapılmadı.");return;}setBusy("prepare");setError("");try{const r=await fetch("/api/operations/variant-prepare",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Varyant önizlemesi hazırlanamadı.");setPreview({...d,mode:"variant",groupTitle:selectedProduct.title,changes:items.map((x:any)=>({barcode:x.barcode,...x}))});setSelectedProduct(null);setConfirmText("");}catch(e:any){setError(e.message);}finally{setBusy("");}}
  async function prepareDelivery(){if(!selectedProduct)return;const items=selectedProduct.variants.flatMap(v=>{const barcode=v.barcode;if(!barcode||deliveryDrafts[barcode]===""||Number(deliveryDrafts[barcode])===Number(v.deliveryOptions?.deliveryDuration))return [];return [{barcode,deliveryDuration:Number(deliveryDrafts[barcode])}];});if(!items.length){setError("Teslimat bilgilerinde değişiklik yapılmadı.");return;}setBusy("prepare");setError("");try{const r=await fetch("/api/operations/delivery-prepare",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Teslimat önizlemesi hazırlanamadı.");setPreview({...d,mode:"delivery",groupTitle:selectedProduct.title,changes:items});setSelectedProduct(null);setConfirmText("");}catch(e:any){setError(e.message);}finally{setBusy("");}}
  async function prepareContentEdits(){ if(!selectedProduct)return; if(!selectedProduct.contentId){setError('Bu ürün için Trendyol contentId bulunamadı.');return;} let attributes:any; try{attributes=JSON.parse(contentDraft.attributes||'[]');if(!Array.isArray(attributes))throw new Error();}catch{setError('Özellikler geçerli JSON dizi formatında olmalı.');return;} const images=contentDraft.images.split('\n').map(x=>x.trim()).filter(Boolean).map(url=>({url})); const item:any={contentId:Number(selectedProduct.contentId)}; if(contentDraft.title!==selectedProduct.title)item.title=contentDraft.title; if(contentDraft.description!==(selectedProduct.description||''))item.description=contentDraft.description; const oldImages=(selectedProduct.images||[]).map((x:any)=>typeof x==='string'?x:x.url||x.imageUrl||'').filter(Boolean); if(JSON.stringify(images.map((x:any)=>x.url))!==JSON.stringify(oldImages))item.images=images; if(JSON.stringify(attributes)!==JSON.stringify(selectedProduct.contentAttributes||[]))item.attributes=attributes; if(Object.keys(item).length===1){setError('Ürün içeriğinde değişiklik yapılmadı.');return;} setBusy('prepare');setError('');try{const r=await fetch('/api/operations/content-prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Önizleme hazırlanamadı.');setPreview({...d,mode:'content',groupTitle:selectedProduct.title,contentTitle:item.title,contentDescription:item.description,contentImages:item.images,contentAttributes:item.attributes});setSelectedProduct(null);setConfirmText('');}catch(e:any){setError(e.message);}finally{setBusy('');} }
- async function queryOrders(status=orderStatus){setBusy("orders");setError("");setMessage("");try{const r=await fetch("/api/trendyol/orders?page=0&size=50&status="+encodeURIComponent(status));const d=await r.json();if(!r.ok)throw new Error(d.error||"Siparişler alınamadı");const list=d.content||[];setOrders(list);setTab("Siparişler");setMessage(`${list.length} sipariş paketi getirildi.`);}catch(e:any){setError(e.message);}finally{setBusy("");}}
+ async function queryOrders(status=orderStatus){setBusy("orders");setError("");setMessage("");try{if(!orderStartDate||!orderEndDate||orderStartDate>orderEndDate)throw new Error("Geçerli bir tarih aralığı seçin.");const start=new Date(orderStartDate+"T00:00:00+03:00").getTime();const end=new Date(orderEndDate+"T23:59:59.999+03:00").getTime();if(end-start>30*24*60*60*1000)throw new Error("Trendyol API üzerinden en fazla 30 günlük sipariş geçmişi sorgulanabilir.");const params=new URLSearchParams({status,startDate:String(start),endDate:String(end)});const r=await fetch("/api/trendyol/orders?"+params.toString());const d=await r.json();if(!r.ok)throw new Error(d.error||"Siparişler alınamadı");const list=Array.isArray(d.content)?d.content:[];setOrders(list);setOrderStatus(status);setTab("Siparişler");setMessage(`${list.length} sipariş paketi getirildi · ${d.requestCount||0} API isteği · ${status==="all"?"Tüm durumlar":status}.`+(d.truncated?" Bazı sonuçlar API kayıt sınırına takıldı; tarih aralığını daraltın.":""));}catch(e:any){setError(e.message);}finally{setBusy("");}}
  async function apply(){if(!preview)return;setBusy("apply");setError("");setMessage("");try{const r=await fetch(preview.mode==="content"?"/api/operations/content-apply":preview.mode==="variant"?"/api/operations/variant-apply":preview.mode==="delivery"?"/api/operations/delivery-apply":"/api/operations/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:preview.token,confirm:true})});const d=await r.json();if(!r.ok)throw new Error(d.error||"İşlem uygulanamadı");setMessage("İşlem Trendyol'a gönderildi. Batch işlem sonucunu takip etmelisin.");setPreview(null);setConfirmText("");}catch(e:any){setError(e.message);}finally{setBusy("");}}
  async function markOrderPicking(order:Order){
   const id=String(order.shipmentPackageId||"");
@@ -275,16 +278,21 @@ export default function Home(){
     <div>
      <small>SORGULAMA SONUCU</small>
      <h3>Sipariş yönetimi <span>{orders.length}</span></h3>
-     <label>Durum filtresi
-      <select value={orderStatus} onChange={e=>{setOrderStatus(e.target.value);queryOrders(e.target.value);}}>
-       <option value="Created">Yeni siparişler</option><option value="Picking">İşleme alınanlar</option><option value="Invoiced">Faturalananlar</option><option value="Shipped">Kargolananlar</option><option value="Delivered">Teslim edilenler</option><option value="Cancelled">İptal edilenler</option><option value="Returned">İade edilenler</option>
-      </select>
-     </label>
+     <div className="orderQueryControls">
+      <label>Durum filtresi
+       <select value={orderStatus} onChange={e=>setOrderStatus(e.target.value)}>
+        <option value="all">Tüm sipariş durumları</option>
+        <option value="Created">Yeni siparişler</option><option value="Picking">İşleme alınanlar / hazırlanıyor</option><option value="Invoiced">Faturalananlar</option><option value="Shipped">Kargolananlar</option><option value="Delivered">Teslim edilenler</option><option value="Cancelled">İptal edilenler</option><option value="Returned">İade edilenler</option><option value="UnDelivered">Teslim edilemeyenler</option><option value="AtCollectionPoint">Teslim noktasında</option><option value="UnPacked">Paketlenmemiş</option><option value="UnSupplied">Tedarik edilemeyenler</option><option value="Awaiting">Ödeme / onay bekleyenler</option><option value="Verified">Doğrulananlar</option>
+       </select>
+      </label>
+      <label>Başlangıç tarihi<input type="date" value={orderStartDate} max={orderEndDate||undefined} onChange={e=>setOrderStartDate(e.target.value)}/></label>
+      <label>Bitiş tarihi<input type="date" value={orderEndDate} min={orderStartDate||undefined} max={dateInputValue(new Date())} onChange={e=>setOrderEndDate(e.target.value)}/></label>
+     </div>
     </div>
-    <button onClick={()=>queryOrders()} disabled={!!busy}><RefreshCw/>Yenile</button>
+    <button onClick={()=>queryOrders(orderStatus)} disabled={!!busy}>{busy==="orders"?"Siparişler alınıyor…":<><RefreshCw/>Siparişleri getir</>}</button>
    </div>
    {orders.length === 0 ? (
-    <p className="empty">Henüz sipariş sorgulanmadı. Sorgula bölümünden son siparişleri getir.</p>
+    <p className="empty">Seçtiğin tarih aralığında sipariş bulunamadı veya henüz sorgulama yapılmadı. Tarih aralığını ve durum filtresini kontrol edip “Siparişleri getir” düğmesine bas.</p>
    ) : (
     <>
      <div className="tableWrap">
