@@ -86,3 +86,5 @@
 .designOrderList span{display:flex;gap:5px}
 .designOrderList button{width:29px;height:29px;border:1px solid #d8dce1;border-radius:7px;background:#fff;color:#333;font-weight:800}
 .designOrderList button:disabled{opacity:.3;cursor:not-allowed}
+
+.previewProductImage img{display:block;width:100%;height:100%;object-fit:cover;max-height:100%;}
