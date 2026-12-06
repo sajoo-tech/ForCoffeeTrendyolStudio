@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     const changes: Change[] = Array.isArray(body.changes) ? body.changes : [];
     if (!changes.length || changes.length > 1000) return NextResponse.json({ error: "1–1000 arası değişiklik gerekli." }, { status: 400 });
     for (const item of changes) {
-      if (!item.barcode || (!Number.isFinite(item.quantity) && !Number.isFinite(item.salePrice))) return NextResponse.json({ error: "Her satırda barkod ve stok veya satış fiyatı bulunmalı." }, { status: 400 });
+      if (!item.barcode || (!Number.isFinite(item.quantity) && !Number.isFinite(item.salePrice) && !Number.isFinite(item.listPrice))) return NextResponse.json({ error: "Her satırda barkod ve stok veya satış fiyatı bulunmalı." }, { status: 400 });
       if (item.quantity !== undefined && (!Number.isInteger(item.quantity) || item.quantity < 0)) return NextResponse.json({ error: "Stok tam sayı ve sıfır veya üzeri olmalı." }, { status: 400 });
       if (item.salePrice !== undefined && (!Number.isFinite(item.salePrice) || item.salePrice <= 0)) return NextResponse.json({ error: "Satış fiyatı sıfırdan büyük olmalı." }, { status: 400 });
       if (item.listPrice !== undefined && (!Number.isFinite(item.listPrice) || item.listPrice <= 0)) return NextResponse.json({ error: "Liste fiyatı sıfırdan büyük olmalı." }, { status: 400 });
