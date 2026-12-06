@@ -19,3 +19,15 @@
 .descriptionPanel{border:1px solid #e2e5e8;border-radius:11px;padding:14px}.descriptionPanel small{font-size:10px;letter-spacing:1.4px;color:#9b8757;font-weight:800}.descriptionPanel p{font-size:13px;line-height:1.65;color:#505760;margin-top:8px;white-space:pre-wrap}
 
 .contentEditor{border:1px solid #e1e4e8;border-radius:13px;padding:16px;display:grid;gap:13px}.contentEditor>label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#515861}.contentEditor label small{font-size:11px;color:#858b93;font-weight:400}.contentEditor input,.contentEditor textarea{width:100%;border:1px solid #d8dce1;border-radius:9px;padding:12px;font:14px/1.5 Arial,sans-serif;color:#171a1f;background:#fff;min-width:0}.contentEditor textarea{resize:vertical}.contentPrepare{background:#171b20;color:#fff;border:0;border-radius:10px;padding:14px;font-size:14px;font-weight:700}.contentPreviewSummary{background:#f5f6f7;border-radius:11px;padding:14px;margin-top:12px}.contentPreviewSummary p{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}.contentPreviewSummary>b{font-size:14px}@media(max-width:700px){.contentEditor{padding:13px}.contentEditor input,.contentEditor textarea{font-size:16px}.contentPreviewSummary{padding:12px}}
+
+
+.orderActions{display:flex;gap:10px;justify-content:flex-end}
+.orderActions button{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 16px;background:#fff;color:#111;font-weight:700}
+@media print{
+ @page{size:A4;margin:14mm}
+ body *{visibility:hidden!important}
+ .print-order,.print-order *{visibility:visible!important}
+ .print-order{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+ .orderActions{display:none!important}
+ .print-order input{border:0!important;background:transparent!important;color:#111!important}
+}
