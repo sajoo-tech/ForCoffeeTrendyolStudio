@@ -8,7 +8,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   try {
     const { supplierId } = credentials();
     const { id } = await params;
-    if (!/^\\d+$/.test(id)) return NextResponse.json({ error: "Geçersiz sipariş paket numarası." }, { status: 400 });
+    if (!/^\d+$/.test(id)) return NextResponse.json({ error: "Geçersiz sipariş paket numarası." }, { status: 400 });
     const body = await req.json();
     if (body.confirm !== true) return NextResponse.json({ error: "Etiket talebi için açık onay gerekli." }, { status: 400 });
     const cargoTrackingNumber = String(body.cargoTrackingNumber || "").trim();
