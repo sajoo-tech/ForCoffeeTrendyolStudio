@@ -13,7 +13,7 @@ export async function GET(request:NextRequest){
   if(!statuses.length)return NextResponse.json({error:"Geçersiz sipariş durumu."},{status:400});
   const now=Date.now(),startDate=asTimestamp(url.searchParams.get("startDate"),now-MAX_RANGE),endDate=asTimestamp(url.searchParams.get("endDate"),now);
   if(!Number.isFinite(startDate)||!Number.isFinite(endDate)||startDate>=endDate)return NextResponse.json({error:"Geçerli bir başlangıç ve bitiş tarihi seçin."},{status:400});
-  if(endDate-startDate>MAX_RANGE+DAY||endDate>now+5*60*1000)return NextResponse.json({error:"Trendyol API'si en fazla 30 günlük geçmiş sorgusuna izin veriyor; bitiş tarihi gelecekte olamaz."},{status:400});
+  if(endDate-startDate>MAX_RANGE+1000||endDate>now+5*60*1000)return NextResponse.json({error:"Trendyol API'si en fazla 30 günlük geçmiş sorgusuna izin veriyor; bitiş tarihi gelecekte olamaz."},{status:400});
   const packages=new Map<string,OrderPackage>();let truncated=false,requestCount=0;
   for(const status of statuses){
    for(let windowStart=startDate;windowStart<endDate;windowStart+=MAX_WINDOW){
