@@ -1,0 +1,4 @@
+import { NextRequest, NextResponse } from "next/server";
+import { credentials, trendyolRequest, safeError } from "@/lib/trendyol";
+export const dynamic = "force-dynamic";
+export async function GET(req:NextRequest){try{const {supplierId}=credentials();const id=new URL(req.url).searchParams.get("id");if(!id||!/^[a-zA-Z0-9-]+$/.test(id))return NextResponse.json({error:"Geçerli batchRequestId gerekli."},{status:400});const result=await trendyolRequest(`/integration/product/sellers/${encodeURIComponent(supplierId)}/products/batch-requests/${encodeURIComponent(id)}`);return NextResponse.json({ok:true,result});}catch(error){const e=safeError(error);return NextResponse.json({error:e.message},{status:e.status});}}
