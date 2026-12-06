@@ -9,7 +9,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   try {
     const { supplierId } = credentials();
     const { id } = await params;
-    if (!/^\\d+$/.test(id)) {
+    if (!/^\d+$/.test(id)) {
       return NextResponse.json({ error: "Geçersiz sipariş paket numarası." }, { status: 400 });
     }
     const body = await req.json();
