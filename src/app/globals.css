@@ -31,3 +31,9 @@
  .orderActions{display:none!important}
  .print-order input{border:0!important;background:transparent!important;color:#111!important}
 }
+
+.trackingEditor{margin:18px 0;padding:16px;border:1px solid #e0e3e7;border-radius:12px;background:#f7f8f9;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.trackingEditor>div{grid-column:1/-1;display:grid;gap:5px}.trackingEditor>div b{font-size:15px}.trackingEditor>div small{font-size:12px;color:#777e86}
+.trackingEditor label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#555b63}.trackingEditor input{width:100%;min-width:0;border:1px solid #d8dce1;border-radius:9px;padding:12px;font-size:15px;background:white}
+.trackingEditor button{grid-column:1/-1}
+@media(max-width:700px){.trackingEditor{grid-template-columns:1fr;padding:13px}.trackingEditor>div,.trackingEditor button{grid-column:1}}
