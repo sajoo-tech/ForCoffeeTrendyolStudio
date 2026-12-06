@@ -77,3 +77,12 @@
 .designLoadProducts{width:100%;padding:13px}.designLoadProducts:disabled{opacity:.55;cursor:wait}
 .designSectionHint{margin:0}
 @media(max-width:700px){.designMediaAdd{display:grid;grid-template-columns:1fr auto}.designMediaGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.designMediaAdd input{font-size:16px}}
+
+
+.storePreview{display:flex;flex-direction:column}
+.designOrderList{display:grid;gap:7px}
+.designOrderList>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e5e7ea;border-radius:9px;background:#fafbfc}
+.designOrderList b{font-size:12px;color:#333a42}
+.designOrderList span{display:flex;gap:5px}
+.designOrderList button{width:29px;height:29px;border:1px solid #d8dce1;border-radius:7px;background:#fff;color:#333;font-weight:800}
+.designOrderList button:disabled{opacity:.3;cursor:not-allowed}
