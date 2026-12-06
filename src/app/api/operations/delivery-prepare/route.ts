@@ -1,0 +1,6 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createHmac, randomUUID } from "node:crypto";
+import { credentials, safeError } from "@/lib/trendyol";
+export const dynamic = "force-dynamic";
+function sign(v:string){const s=process.env.TRENDYOL_API_SECRET;if(!s)throw new Error("İmza anahtarı eksik.");return createHmac("sha256",s).update(v).digest("base64url");}
+export async function POST(req:NextRequest){try{const {supplierId}=credentials();const b=await req.json();const items=Array.isArray(b.items)?b.items:[];if(!items.length||items.length>1000)return NextResponse.json({error:"1–1000 arası teslimat kaydı gerekli."},{status:400});const clean=items.map((x:any)=>{const duration=Number(x.deliveryDuration);if(!x.barcode||!Number.isInteger(duration)||duration<0||duration>30)throw new Error("Barkod ve 0–30 gün arası kargoya verme süresi gerekli.");return {barcode:String(x.barcode),deliveryOptions:{deliveryDuration:duration}};});const p={id:randomUUID(),supplierId,items:clean,exp:Date.now()+600000};const encoded=Buffer.from(JSON.stringify(p)).toString("base64url");return NextResponse.json({previewId:p.id,token:encoded+"."+sign(encoded),expiresAt:new Date(p.exp).toISOString(),items:clean,warning:"Henüz Trendyol'a gönderilmedi."});}catch(error){const e=safeError(error);return NextResponse.json({error:e.message},{status:e.status});}}
