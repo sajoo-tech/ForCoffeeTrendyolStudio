@@ -17,7 +17,8 @@ export default function Home(){
  const [sales,setSales]=useState<any>(null);
  const [salesBusy,setSalesBusy]=useState(false);
  const [drafts,setDrafts]=useState<Record<string,{quantity:string;salePrice:string;listPrice:string}>>({});
- const [orders,setOrders]=useState<Order[]>([]);\n const [expandedOrderId,setExpandedOrderId]=useState<string>("");
+ const [orders,setOrders]=useState<Order[]>([]);
+ const [expandedOrderId,setExpandedOrderId]=useState<string>("");
  const [busy,setBusy]=useState("");
  const [error,setError]=useState("");
  const [message,setMessage]=useState("");
