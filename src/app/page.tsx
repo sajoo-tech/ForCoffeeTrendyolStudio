@@ -5,6 +5,8 @@ import { Activity, ArrowDownToLine, CheckCircle2, ChevronRight, CircleAlert, Cli
 type Variant = { barcode?:string; title?:string; stockCode?:string; quantity?:number; salePrice?:number; listPrice?:number; attributes?:any[]; [key:string]:any };
 type Product = { groupId:string; title:string; variantCount:number; totalStock:number; minPrice?:number|null; maxPrice?:number|null; variants:Variant[]; [key:string]:any };
 type Order = { orderNumber?:string; shipmentPackageId?:number; status?:string; customerFirstName?:string; customerLastName?:string; packageTotalPrice?:number; orderDate?:number; lines?:any[]; [key:string]:any };
+const APP_RELEASE_DATE="07/12/2026";
+const APP_RELEASE_VERSION="V1.1"; // Aynı tarihteki sonraki güncellemede V1.2, V1.3... olarak artır.
 const dateInputValue=(date:Date)=>{const y=date.getFullYear();const m=String(date.getMonth()+1).padStart(2,"0");const d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;};
 const money=(n:any)=>Number.isFinite(Number(n))?new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)):"—";
 const printEscape=(value:any)=>String(value??"—").replace(/[&<>"']/g,(char)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));
@@ -165,7 +167,7 @@ export default function Home(){
  const nav=[["Genel Bakış",Activity],["Sorgula",Search],["Hazırla",ClipboardList],["Ürünler",Package],["Siparişler",ShoppingBag],["İadeler",RefreshCw],["Müşteri Soruları",Command],["Fatura",ArrowDownToLine],["Kampanyalar",Sparkles],["Tasarım Stüdyosu",Eye]];
  return <main className="studio">
  <aside className="studioSide"><div className="studioBrand"><b>FOR COFFEE</b><small>STORE STUDIO</small></div><div className="studioAccount"><i className={connected?"dot on":"dot"}/><div><b>Trendyol mağazası</b><small>{connection}</small></div></div><nav>{nav.map(([n,I]:any)=><button key={n} onClick={()=>setTab(n)} className={tab===n?"active":""}><I size={19}/>{n}<ChevronRight size={16}/></button>)}</nav><div className="studioSafety"><ShieldCheck/><b>Güvenli işlem</b><span>Onaysız değişiklik gönderilmez.</span></div></aside>
- <section className="studioMain"><header className="studioHeader"><div><small>FOR COFFEE / TRENDYOL OPERATIONS</small><h1>{tab}</h1></div><button className="refresh" onClick={testConnection}><RefreshCw size={17}/> Bağlantıyı test et</button></header>
+ <section className="studioMain"><header className="studioHeader"><div><small>FOR COFFEE / TRENDYOL OPERATIONS</small><h1>{tab}</h1></div><div className="studioHeaderActions"><div className="appReleaseBadge" title="Uygulamanın son güncelleme sürümü"><small>SON GÜNCELLEME</small><b>{APP_RELEASE_DATE}</b><strong>{APP_RELEASE_VERSION}</strong></div><button className="refresh" onClick={testConnection}><RefreshCw size={17}/> Bağlantıyı test et</button></div></header>
  <div className="studioContent">
  <section className="studioHero"><div><small>GRADE ONE QUALITY · STORE CONTROL</small><h2>Mağaza operasyonları.<br/><em>Üç adımda, kontrol sende.</em></h2><p>Önce veriyi sorgula. Değişikliği hazırla. Son kararı sen ver.</p></div><div className="heroSeal">FC<span>STORE STUDIO</span></div></section>
  <div className="steps"><div className="step active"><b>01</b><strong>Sorgula</strong><span>Oku ve analiz et</span></div><div className="step"><b>02</b><strong>Hazırla</strong><span>Önizleme oluştur</span></div><div className="step"><b>03</b><strong>Uygula</strong><span>Açık onayla gönder</span></div></div>
