@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const cargoTrackingNumber = String(body.cargoTrackingNumber || "").trim();
     const carrier = String(body.carrier || "").trim().toLowerCase();
     if (!cargoTrackingNumber || cargoTrackingNumber.length > 100) return NextResponse.json({ error: "Siparişin cargoTrackingNumber bilgisi gerekli." }, { status: 400 });
-    if (!["tex", "aras", "aras kargo", "aras kargo (trendyol)"].some(x => carrier.includes(x))) {
+    if (!/tex|trendyol\\s*express|aras/i.test(carrier)) {
       return NextResponse.json({ error: "Ortak etiket yalnızca TEX veya Aras Kargo taşıyıcısı için desteklenir." }, { status: 400 });
     }
     const path = "/integration/sellers/" + encodeURIComponent(supplierId) + "/common-label/" + encodeURIComponent(cargoTrackingNumber);
