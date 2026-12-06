@@ -10,7 +10,9 @@ export default function Home(){
  const [tab,setTab]=useState("Genel Bakış");
  const [connection,setConnection]=useState("Kontrol ediliyor");
  const [connected,setConnected]=useState(false);
- const [products,setProducts]=useState<Product[]>([]);\n const [groupStock,setGroupStock]=useState<Record<string,string>>({});\n const [groupSearch,setGroupSearch]=useState("");
+ const [products,setProducts]=useState<Product[]>([]);
+ const [groupStock,setGroupStock]=useState<Record<string,string>>({});
+ const [groupSearch,setGroupSearch]=useState("");
  const [selectedProduct,setSelectedProduct]=useState<Product|null>(null);
  const [sales,setSales]=useState<any>(null);
  const [salesBusy,setSalesBusy]=useState(false);
