@@ -10,6 +10,7 @@ function normalizeApprovedProducts(payload: AnyRecord) {
     const variants: AnyRecord[] = Array.isArray(product?.variants) ? product.variants : [];
     return variants.map((variant) => ({
       contentId: product.contentId ?? product.productContentId ?? null,
+      contentAttributes: Array.isArray(product.attributes) ? product.attributes : [],
       variantId: variant.variantId ?? null,
       productMainId: product.productMainId ?? null,
       title: product.title ?? product.name ?? "Ürün adı bulunamadı",
@@ -51,6 +52,8 @@ function groupProducts(variants: AnyRecord[]) {
         category: variant.category,
         images: variant.images,
         description: variant.description,
+        contentId: variant.contentId,
+        contentAttributes: variant.contentAttributes,
         variants: [],
       });
     }
