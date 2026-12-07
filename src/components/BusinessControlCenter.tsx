@@ -16,10 +16,11 @@ type Props = {
 };
 
 const money = (value: number) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(value);
-const statusLabel = (status: string) => ({
+const statusLabels: Record<string, string> = {
   Created: "Yeni", Picking: "Hazırlanıyor", Invoiced: "Faturalandı", Shipped: "Kargoda",
   Delivered: "Teslim edildi", Cancelled: "İptal", UnDelivered: "Teslim edilemedi",
-}[status] || status || "Durum bilinmiyor");
+};
+const statusLabel = (status: string) => statusLabels[status] || status || "Durum bilinmiyor";
 
 export default function BusinessControlCenter({ connection, connected, products, orders, claims, questions, onNavigate }: Props) {
   const variants = products.flatMap((product) => (product.variants || []).map((variant) => ({ ...variant, productTitle: product.title || "Ürün" })));
