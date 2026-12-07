@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { credentials, trendyolRequest, safeError } from "@/lib/trendyol";
 export const dynamic = "force-dynamic";
 const ORDER_STATUSES = ["Created","Picking","Invoiced","Shipped","Cancelled","Delivered","UnDelivered","Returned","AtCollectionPoint","UnPacked","UnSupplied","Awaiting","Verified"] as const;
-const DAY=24*60*60*1000, MAX_WINDOW=14*DAY, PAGE_SIZE=200, MAX_PAGES=50;
+const DAY=24*60*60*1000, MAX_RANGE=30*DAY, MAX_WINDOW=14*DAY, PAGE_SIZE=200, MAX_PAGES=50;
 function istanbulDateKey(value:number){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));const get=(type:string)=>parts.find(part=>part.type===type)?.value||"00";return get("year")+"-"+get("month")+"-"+get("day");}
 function calendarDayNumber(key:string){const [year,month,day]=key.split("-").map(Number);return Date.UTC(year,month-1,day)/DAY;}
 type OrderPackage=Record<string,any>;
