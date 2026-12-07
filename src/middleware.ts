@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
 
   const isApi = pathname.startsWith("/api/");
-  if (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_SESSION_SECRET) {
+  if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 16 || !process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET.length < 32) {
     return isApi
       ? NextResponse.json({ error: "Yönetici güvenlik ayarları henüz yapılandırılmadı." }, { status: 503 })
       : NextResponse.redirect(new URL("/login?setup=required", request.url));
