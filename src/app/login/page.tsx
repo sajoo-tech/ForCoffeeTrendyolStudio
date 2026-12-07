@@ -1,12 +1,14 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [setupRequired, setSetupRequired] = useState(false);
+  useEffect(() => { setSetupRequired(new URLSearchParams(window.location.search).get("setup") === "required"); }, []);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -34,7 +36,6 @@ export default function LoginPage() {
     }
   }
 
-  const setupRequired = search.get("setup") === "required";
 
   return (
     <main className="adminLogin">
