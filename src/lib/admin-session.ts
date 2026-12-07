@@ -5,7 +5,7 @@ const SESSION_TTL_SECONDS = 8 * 60 * 60;
 function toBase64Url(bytes: Uint8Array) {
   let binary = "";
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
 }
 
 function fromBase64Url(value: string) {
