@@ -21,17 +21,20 @@ function noStore(response: NextResponse) {
 export async function POST(request: NextRequest) {
   const password = process.env.ADMIN_PASSWORD;
   const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!password || !secret || secret.length < 32) {
+  if (!password || password.length < 16 || !secret || secret.length < 32) {
     return noStore(NextResponse.json(
       { error: "Güvenlik ayarları eksik. ADMIN_PASSWORD ve en az 32 karakterli ADMIN_SESSION_SECRET tanımlanmalı." },
       { status: 503 },
     ));
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip")
+  const ip = request.headers.get("x-real-ip")
+    || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
     || "unknown";
   const now = Date.now();
+  if (attempts.size > 5000) {
+    for (const [key, value] of attempts) if (value.resetAt <= now) attempts.delete(key);
+  }
   const current = attempts.get(ip);
   if (current && current.resetAt > now && current.count >= MAX_ATTEMPTS) {
     const retryAfter = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
