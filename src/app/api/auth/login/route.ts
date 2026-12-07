@@ -19,6 +19,12 @@ function noStore(response: NextResponse) {
 }
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (!origin || origin !== request.nextUrl.origin || (fetchSite && fetchSite !== "same-origin")) {
+    return noStore(NextResponse.json({ error: "İstek kaynağı doğrulanamadı." }, { status: 403 }));
+  }
+
   const password = process.env.ADMIN_PASSWORD;
   const secret = process.env.ADMIN_SESSION_SECRET;
   if (!password || password.length < 16 || !secret || secret.length < 32) {
