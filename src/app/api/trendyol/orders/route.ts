@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { credentials, trendyolRequest, safeError } from "@/lib/trendyol";
 export const dynamic = "force-dynamic";
 const ORDER_STATUSES = ["Created","Picking","Invoiced","Shipped","Cancelled","Delivered","UnDelivered","Returned","AtCollectionPoint","UnPacked","UnSupplied","Awaiting","Verified"] as const;
-const DAY=24*60*60*1000, MAX_RANGE=30*DAY, MAX_WINDOW=14*DAY, PAGE_SIZE=200, MAX_PAGES=50;
+const DAY=24*60*60*1000, MAX_WINDOW=14*DAY, PAGE_SIZE=200, MAX_PAGES=50;
+function istanbulDateKey(value:number){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));const get=(type:string)=>parts.find(part=>part.type===type)?.value||"00";return get("year")+"-"+get("month")+"-"+get("day");}
+function calendarDayNumber(key:string){const [year,month,day]=key.split("-").map(Number);return Date.UTC(year,month-1,day)/DAY;}
 type OrderPackage=Record<string,any>;
 function asTimestamp(value:string|null,fallback:number){if(!value)return fallback;const parsed=Number(value);return Number.isFinite(parsed)&&parsed>0?parsed:NaN;}
 export async function GET(request:NextRequest){
@@ -13,7 +15,10 @@ export async function GET(request:NextRequest){
   if(!statuses.length)return NextResponse.json({error:"Geçersiz sipariş durumu."},{status:400});
   const now=Date.now(),startDate=asTimestamp(url.searchParams.get("startDate"),now-MAX_RANGE),endDate=asTimestamp(url.searchParams.get("endDate"),now);
   if(!Number.isFinite(startDate)||!Number.isFinite(endDate)||startDate>=endDate)return NextResponse.json({error:"Geçerli bir başlangıç ve bitiş tarihi seçin."},{status:400});
-  if(endDate-startDate>MAX_RANGE+1000||endDate>now+5*60*1000)return NextResponse.json({error:"Trendyol API'si en fazla 30 günlük geçmiş sorgusuna izin veriyor; bitiş tarihi gelecekte olamaz."},{status:400});
+  const startDay=calendarDayNumber(istanbulDateKey(startDate)),endDay=calendarDayNumber(istanbulDateKey(endDate)),todayDay=calendarDayNumber(istanbulDateKey(now));
+  const calendarDays=endDay-startDay+1;
+  if(calendarDays>30)return NextResponse.json({error:"Seçilen aralık "+calendarDays+" takvim günü. Trendyol en fazla 30 günlük sorguya izin veriyor."},{status:400});
+  if(endDay>todayDay)return NextResponse.json({error:"Bitiş tarihi gelecekte olamaz. Bugün veya daha önce bir tarih seçin."},{status:400});
   const packages=new Map<string,OrderPackage>();let truncated=false,requestCount=0;
   for(const status of statuses){
    for(let windowStart=startDate;windowStart<endDate;windowStart+=MAX_WINDOW){
