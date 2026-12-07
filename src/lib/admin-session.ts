@@ -72,6 +72,6 @@ export async function verifyAdminPassword(input: string, expected: string) {
   const a = new Uint8Array(inputHash);
   const b = new Uint8Array(expectedHash);
   let difference = 0;
-  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+  for (let i = 0; i < a.length; i++) difference |= (a.at(i) ?? 0) ^ (b.at(i) ?? 0);
   return difference === 0;
 }
