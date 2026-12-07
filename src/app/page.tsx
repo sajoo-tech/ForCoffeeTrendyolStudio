@@ -6,7 +6,7 @@ type Variant = { barcode?:string; title?:string; stockCode?:string; quantity?:nu
 type Product = { groupId:string; title:string; variantCount:number; totalStock:number; minPrice?:number|null; maxPrice?:number|null; variants:Variant[]; [key:string]:any };
 type Order = { orderNumber?:string; shipmentPackageId?:number; status?:string; customerFirstName?:string; customerLastName?:string; packageTotalPrice?:number; orderDate?:number; lines?:any[]; [key:string]:any };
 const APP_RELEASE_DATE="07/12/2026";
-const APP_RELEASE_VERSION="V1.2"; // Aynı tarihteki sonraki güncellemede V1.2, V1.3... olarak artır.
+const APP_RELEASE_VERSION="V1.3"; // Aynı tarihteki sonraki güncellemede V1.2, V1.3... olarak artır.
 const dateInputValue=(date:Date)=>{const y=date.getFullYear();const m=String(date.getMonth()+1).padStart(2,"0");const d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;};
 const calendarDaysBetween=(start:string,end:string)=>{const a=start.split("-").map(Number),b=end.split("-").map(Number);if(a.length!==3||b.length!==3||!a.every(Number.isFinite)||!b.every(Number.isFinite))return 0;return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/86400000)+1;};
 const money=(n:any)=>Number.isFinite(Number(n))?new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)):"—";
