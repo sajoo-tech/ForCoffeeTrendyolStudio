@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Printer, Search, Check, SlidersHorizontal, Package } from "lucide-react";
 
 type Product = {
@@ -34,6 +34,19 @@ export default function LabelPrintCenter({ products, onLoadProducts, busy = fals
   const [fields, setFields] = useState(initial);
   const [copies, setCopies] = useState("4");
   const [paper, setPaper] = useState<"A4" | "single">("A4");
+  const [loadedFor, setLoadedFor] = useState("");
+  useEffect(() => {
+    if (!selected) return;
+    try {
+      const saved = localStorage.getItem("forcoffee-label-fields:" + selected);
+      setFields(saved ? { ...initial, ...JSON.parse(saved) } : initial);
+    } catch { setFields(initial); }
+    setLoadedFor(selected);
+  }, [selected]);
+  useEffect(() => {
+    if (!selected || loadedFor !== selected) return;
+    try { localStorage.setItem("forcoffee-label-fields:" + selected, JSON.stringify(fields)); } catch {}
+  }, [fields, selected, loadedFor]);
   const product = products.find((p) => p.groupId === selected) || products[0];
   const filtered = useMemo(() => products.filter((p) => p.title.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))), [products, search]);
 
@@ -82,7 +95,7 @@ export default function LabelPrintCenter({ products, onLoadProducts, busy = fals
       </aside>
       <div className="labelEditor">
         {product ? <>
-          <div className="labelEditorHead"><div><small>ETİKET İÇERİĞİ</small><h3>{product.title}</h3></div><span>90 × 140 mm</span></div>
+          <div className="labelEditorHead"><div><small>ETİKET İÇERİĞİ</small><h3>{product.title}</h3></div><span>90 × 140 mm · Otomatik kayıt</span></div>
           <div className="labelFields">
             <label>Marka<input value={fields.brand} onChange={e=>update("brand",e.target.value)}/></label>
             <label>Slogan<input value={fields.slogan} onChange={e=>update("slogan",e.target.value)}/></label>
