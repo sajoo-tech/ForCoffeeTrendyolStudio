@@ -32,7 +32,7 @@ function detectTopic(text: string): Topic {
   return "Diğer";
 }
 
-function makeDraft(question: CustomerQuestion, topic: Topic): string {
+function makeDraft(question: CustomerQuestion, topic: Topic, isFollowUp = false): string {
   const text = String(question.text || "");
   const orderNumber = text.match(ORDER_NUMBER)?.[0];
   const hasMachine = MACHINE_WORDS.test(text);
@@ -67,13 +67,13 @@ function makeDraft(question: CustomerQuestion, topic: Topic): string {
     body = "Sorunuz için teşekkür ederiz. Size doğru ve eksiksiz yardımcı olabilmemiz için merak ettiğiniz konuyu biraz daha detaylandırabilir misiniz?";
   }
 
-  return `Merhaba Kahve Sever, ${body} Keyifle tüketmenizi diler, iyi günler dileriz. Gülümsemeniz daima kahvelerimiz gibi taze olması dileğiyle...`;
+  const greeting = isFollowUp ? "" : "Merhaba Kahve Sever, ";\n  return `${greeting}${body} Keyifle tüketmenizi diler, iyi günler dileriz. Gülümsemeniz daima kahvelerimiz gibi taze olması dileğiyle...`;
 }
 
 export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSend }: Props) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | Topic>("all");
-  const [topics, setTopics] = useState<Record<string, Topic>>({});
+  const [topics, setTopics] = useState<Record<string, Topic>>({});\n  const [replyStages, setReplyStages] = useState<Record<string, "first" | "followup">>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState("");
   const filtered = useMemo(() => questions.filter((q) => {
@@ -86,13 +86,13 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
   function updateTopic(id: string, topic: Topic) {
     setTopics((current) => ({ ...current, [id]: topic }));
     const q = questions.find((item) => String(item.id) === id);
-    if (q) setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic) }));
+    if (q) setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, replyStages[id] === "followup") }));
   }
   function generate(q: CustomerQuestion) {
     const id = String(q.id);
     const topic = topics[id] || detectTopic(String(q.text || ""));
     setTopics((current) => ({ ...current, [id]: topic }));
-    setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic) }));
+    setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, replyStages[id] === "followup") }));
   }
   async function copy(id: string) {
     const draft = drafts[id] || "";
@@ -123,7 +123,7 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
           </div>
           <div className="qdComposer">
             <div className="qdComposerHead"><b><MessageCircle size={15}/> Yanıt asistanı</b><span>Ön taslak · göndermeden önce kontrol edin</span></div>
-            <div className="qdControls"><label>Konu seçimi<select value={topic} onChange={(e) => updateTopic(id, e.target.value as Topic)}><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select></label><button className="qdGenerate" onClick={() => generate(q)}><Sparkles size={15}/> Yanıt taslağı oluştur</button></div>
+            <div className="qdControls"><label>Konu seçimi<select value={topic} onChange={(e) => updateTopic(id, e.target.value as Topic)}><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select></label><label>Yanıtın aşaması<select value={replyStages[id] || "first"} onChange={(e) => { const stage = e.target.value as "first" | "followup"; setReplyStages((current) => ({ ...current, [id]: stage })); setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") })); }}><option value="first">İlk yanıt · selamlama kullan</option><option value="followup">Konuşma devamı · doğrudan konuya gir</option></select></label><button className="qdGenerate" onClick={() => generate(q)}><Sparkles size={15}/> Yanıt taslağı oluştur</button></div>
             <textarea value={draft} onChange={(e) => setDrafts((current) => ({ ...current, [id]: e.target.value }))} rows={4} maxLength={2000} placeholder="Taslak oluştur düğmesiyle öneri hazırlayın veya yanıtınızı buraya yazın."/>
             <div className="qdComposerFoot"><small>{draft.length}/2000 · Tek paragraf önerilir</small><div><button className="qdCopy" onClick={() => copy(id)} disabled={!draft.trim()}><Clipboard size={14}/>{copied === id ? "Kopyalandı" : "Kopyala"}</button><button className="qdSend" onClick={() => onSend(q, draft)} disabled={!!busy || q.status !== "WAITING_FOR_ANSWER" || draft.trim().length < 10 || draft.length > 2000}>{busy === "answer-" + id ? "Gönderiliyor…" : <><Send size={14}/> Trendyol'a gönder</>}</button></div></div>
           </div>
