@@ -19,7 +19,7 @@ type Props = {
   onSend: (question: CustomerQuestion, reply: string) => void;
 };
 
-type Topic = "Öğütüm ve makine" | "Ürün bilgisi" | "Sipariş ve kargo" | "Diğer";
+type Topic = "Memnuniyet ve teşekkür" | "Öğütüm ve makine" | "Ürün bilgisi" | "Sipariş ve kargo" | "Diğer";
 const ORDER_NUMBER = /\b\d{8,14}\b/;
 const MACHINE_WORDS = /\b(delonghi|philips|siemens|arçelik|beko|krups|nespresso|sage|breville|gaggia|la marzocco|rocket|rancilio|fakir|karaca|grundig|melitta|jura|mokapot|moka pot|cezve|espresso makinesi|filtre kahve makinesi)\b/i;
 const GRIND_WORDS = /\b(espresso|filtre|filter|v60|chemex|french press|frenç pres|moka pot|mokapot|ince çekim|kalın çekim|öğütüm|öğütülmüş)\b/i;
@@ -40,7 +40,9 @@ function makeDraft(question: CustomerQuestion, topic: Topic, isFollowUp = false)
   const asksGrind = GRIND_WORDS.test(text) && !asksCompatibility;
   let body = "";
 
-  if (topic === "Öğütüm ve makine") {
+  if (topic === "Memnuniyet ve teşekkür") {
+    body = "Bu güzel sözleriniz bizi gerçekten çok mutlu etti. Bize duyduğunuz güven ve desteğiniz için gönülden teşekkür ederiz. Hediyemizi beğenmenize ayrıca sevindik. Tatlı espresso sevginizi ve kahvelerimizi keşfetmenizi bizimle paylaşmanız çok kıymetli. Güzel günlerde, keyifle tüketmenizi dileriz.";
+  } else if (topic === "Öğütüm ve makine") {
     if (asksCompatibility) {
       body = hasMachine
         ? "Belirttiğiniz makinenin marka ve modeline göre uyumluluğu kontrol ederek sizi doğru yönlendirmek isteriz. Sipariş numaranızı paylaşabilir misiniz?"
@@ -110,7 +112,7 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
       </div>
       <div className="qdToolbar">
         <label className="qdSearch"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Müşteri, ürün veya soru ara"/></label>
-        <label className="qdFilter"><span>Konu</span><select value={filter} onChange={(e) => setFilter(e.target.value as "all" | Topic)}><option value="all">Tüm konular</option><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select><ChevronDown size={14}/></label>
+        <label className="qdFilter"><span>Konu</span><select value={filter} onChange={(e) => setFilter(e.target.value as "all" | Topic)}><option value="all">Tüm konular</option><option>Memnuniyet ve teşekkür</option><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select><ChevronDown size={14}/></label>
         <span className="qdCount">{filtered.length} / {questions.length} soru</span>
       </div>
       {filtered.length ? <div className="qdList">{filtered.map((q) => {
