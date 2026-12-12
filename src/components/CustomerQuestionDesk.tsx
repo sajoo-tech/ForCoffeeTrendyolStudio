@@ -24,7 +24,7 @@ const ORDER_NUMBER = /\b\d{8,14}\b/;
 const MACHINE_WORDS = /\b(delonghi|philips|siemens|arçelik|beko|krups|nespresso|sage|breville|gaggia|la marzocco|rocket|rancilio|fakir|karaca|grundig|melitta|jura|mokapot|moka pot|cezve|espresso makinesi|filtre kahve makinesi)\b/i;
 const GRIND_WORDS = /\b(espresso|filtre|filter|v60|chemex|french press|frenç pres|moka pot|mokapot|ince çekim|kalın çekim|öğütüm|öğütülmüş)\b/i;
 const COMPATIBILITY_WORDS = /\b(uygun mu|uyumlu mu|olur mu|kullanabilir miyim|kullanılır mı|makinemde olur mu)\b/i;
-const EXPLICIT_GRIND_REQUEST = /(öğüt(?:üm|ül|ür)?|çekim|çekebilir misiniz|espresso için çek|filtre için çek)/i;
+const EXPLICIT_GRIND_REQUEST = /(öğüt(?:üm|ül|ür|ülmüş|ülmesini|ülerek)?|çekim|çekebilir misiniz|espresso için çek|filtre için çek|(?:espresso|filtre|v60|chemex|french press|moka pot) için (?:öğüt|çek))/i;
 const APPRECIATION_WORDS = /(teşekkür|memnun|tercih ettiğim|tercihiniz|güven|hediye|gülümseme|iyi ki|harika|çok mutlu|değerli işletme|takdir)/i;
 
 function detectTopic(text: string): Topic {
@@ -40,7 +40,7 @@ function makeDraft(question: CustomerQuestion, topic: Topic, isFollowUp = false)
   const orderNumber = text.match(ORDER_NUMBER)?.[0];
   const hasMachine = MACHINE_WORDS.test(text);
   const asksCompatibility = COMPATIBILITY_WORDS.test(text);
-  const asksGrind = GRIND_WORDS.test(text) && !asksCompatibility;
+  const asksGrind = EXPLICIT_GRIND_REQUEST.test(text) && !asksCompatibility;
   let body = "";
 
   if (topic === "Memnuniyet ve teşekkür") {
@@ -93,13 +93,17 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
   function updateTopic(id: string, topic: Topic) {
     setTopics((current) => ({ ...current, [id]: topic }));
     const q = questions.find((item) => String(item.id) === id);
-    if (q) setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, replyStages[id] === "followup") }));
+    if (q) const stage = replyStages[id] || (topic === "Memnuniyet ve teşekkür" ? "followup" : "first");
+    setReplyStages((current) => ({ ...current, [id]: stage }));
+    setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") }));
   }
   function generate(q: CustomerQuestion) {
     const id = String(q.id);
     const topic = topics[id] || detectTopic(String(q.text || ""));
+    const stage = replyStages[id] || (topic === "Memnuniyet ve teşekkür" ? "followup" : "first");
     setTopics((current) => ({ ...current, [id]: topic }));
-    setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, replyStages[id] === "followup") }));
+    setReplyStages((current) => ({ ...current, [id]: stage }));
+    setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") }));
   }
   async function copy(id: string) {
     const draft = drafts[id] || "";
@@ -115,12 +119,13 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
       </div>
       <div className="qdToolbar">
         <label className="qdSearch"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Müşteri, ürün veya soru ara"/></label>
-        <label className="qdFilter"><span>Konu</span><select value={filter} onChange={(e) => setFilter(e.target.value as "all" | Topic)}><option value="all">Tüm konular</option><option>Memnuniyet ve teşekkür</option><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select><ChevronDown size={14}/></label>
+        <label className="qdFilter"><span>Konu</span><select value={filter} onChange={(e) => setFilter(e.target.value as "all" | Topic)}><option value="all">Tüm konular</option><option>Memnuniyet ve teşekkür</option><option>Memnuniyet ve teşekkür</option><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select><ChevronDown size={14}/></label>
         <span className="qdCount">{filtered.length} / {questions.length} soru</span>
       </div>
       {filtered.length ? <div className="qdList">{filtered.map((q) => {
         const id = String(q.id);
         const topic = topics[id] || detectTopic(String(q.text || ""));
+        const defaultStage = replyStages[id] || (topic === "Memnuniyet ve teşekkür" ? "followup" : "first");
         const draft = drafts[id] || "";
         return <article className="qdCard" key={id}>
           <div className="qdQuestion">
@@ -130,7 +135,7 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
           </div>
           <div className="qdComposer">
             <div className="qdComposerHead"><b><MessageCircle size={15}/> Yanıt asistanı</b><span>Ön taslak · göndermeden önce kontrol edin</span></div>
-            <div className="qdControls"><label>Konu seçimi<select value={topic} onChange={(e) => updateTopic(id, e.target.value as Topic)}><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select></label><label>Yanıtın aşaması<select value={replyStages[id] || "first"} onChange={(e) => { const stage = e.target.value as "first" | "followup"; setReplyStages((current) => ({ ...current, [id]: stage })); setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") })); }}><option value="first">İlk yanıt · selamlama kullan</option><option value="followup">Konuşma devamı · doğrudan konuya gir</option></select></label><button className="qdGenerate" onClick={() => generate(q)}><Sparkles size={15}/> Yanıt taslağı oluştur</button></div>
+            <div className="qdControls"><label>Konu seçimi<select value={topic} onChange={(e) => updateTopic(id, e.target.value as Topic)}><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select></label><label>Yanıtın aşaması<select value={defaultStage} onChange={(e) => { const stage = e.target.value as "first" | "followup"; setReplyStages((current) => ({ ...current, [id]: stage })); setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") })); }}><option value="first">İlk yanıt · selamlama kullan</option><option value="followup">Konuşma devamı · doğrudan konuya gir</option></select></label><button className="qdGenerate" onClick={() => generate(q)}><Sparkles size={15}/> Yanıt taslağı oluştur</button></div>
             <textarea value={draft} onChange={(e) => setDrafts((current) => ({ ...current, [id]: e.target.value }))} rows={4} maxLength={2000} placeholder="Taslak oluştur düğmesiyle öneri hazırlayın veya yanıtınızı buraya yazın."/>
             <div className="qdComposerFoot"><small>{draft.length}/2000 · Tek paragraf önerilir</small><div><button className="qdCopy" onClick={() => copy(id)} disabled={!draft.trim()}><Clipboard size={14}/>{copied === id ? "Kopyalandı" : "Kopyala"}</button><button className="qdSend" onClick={() => onSend(q, draft)} disabled={!!busy || q.status !== "WAITING_FOR_ANSWER" || draft.trim().length < 10 || draft.length > 2000}>{busy === "answer-" + id ? "Gönderiliyor…" : <><Send size={14}/> Trendyol'a gönder</>}</button></div></div>
           </div>
