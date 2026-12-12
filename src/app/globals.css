@@ -124,3 +124,12 @@
 @keyframes adminSpin{to{transform:rotate(360deg)}}
 .adminLogoutButton{border-color:#d9dce1!important;color:#6d747d!important}
 @media(max-width:700px){.adminLogin{padding:18px}.adminLoginCard{padding:27px 22px;border-radius:18px}.adminLoginCard h1{font-size:26px}.adminLogoutButton{font-size:0!important;width:40px;justify-content:center;padding:0!important;gap:0!important}.adminLogoutButton svg{width:17px}}
+
+
+/* Operational overview dashboard */
+.overviewWorkspace{display:grid;gap:15px}.overviewHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 24px;border:1px solid #e2e4e7;border-radius:16px;background:#fff}
+.overviewHeading small{font-size:10px;letter-spacing:.16em;color:#a18a5d;font-weight:800}.overviewHeading h2{font:800 24px Manrope;margin:7px 0 5px}.overviewHeading p{font-size:12px;color:#7c828a;margin:0}
+.overviewConnection{font-size:10px;color:#9a7136;background:#f7f1e5;border-radius:30px;padding:8px 11px;white-space:nowrap}.overviewConnection.online{color:#287c61;background:#eaf5ef}
+.overviewTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.overviewTiles>button{display:grid;justify-items:start;gap:8px;text-align:left;padding:17px;border:1px solid #e1e4e7;border-radius:14px;background:#fff;color:#252a30;min-width:0}.overviewTiles>button:hover{border-color:#b49a62;transform:translateY(-1px)}.overviewIcon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f3f0e8;color:#8c7549}.overviewTiles b{font-size:12px}.overviewTiles strong{font:800 25px Manrope;line-height:1}.overviewTiles small{font-size:10px;color:#818790}
+.overviewQuick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 15px;border:1px solid #e2e4e7;border-radius:13px;background:#fff}.overviewQuick>b{font-size:11px;margin-right:auto}.overviewQuick button{display:flex;align-items:center;gap:6px;padding:9px 11px;border:1px solid #e0e3e7;border-radius:8px;background:#fff;color:#454b53;font-size:10px;font-weight:700}.overviewQuick button:disabled{opacity:.5}
+@media(max-width:800px){.overviewHeading{display:grid;padding:17px}.overviewHeading h2{font-size:21px}.overviewConnection{justify-self:start}.overviewTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.overviewTiles>button{padding:13px}.overviewTiles strong{font-size:22px}.overviewQuick{align-items:stretch}.overviewQuick>b{width:100%}.overviewQuick button{flex:1 1 calc(50% - 8px);justify-content:center;font-size:10px;padding:10px 6px}}
