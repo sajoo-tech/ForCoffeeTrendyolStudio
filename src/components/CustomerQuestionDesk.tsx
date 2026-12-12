@@ -67,13 +67,15 @@ function makeDraft(question: CustomerQuestion, topic: Topic, isFollowUp = false)
     body = "Sorunuz için teşekkür ederiz. Size doğru ve eksiksiz yardımcı olabilmemiz için merak ettiğiniz konuyu biraz daha detaylandırabilir misiniz?";
   }
 
-  const greeting = isFollowUp ? "" : "Merhaba Kahve Sever, ";\n  return `${greeting}${body} Keyifle tüketmenizi diler, iyi günler dileriz. Gülümsemeniz daima kahvelerimiz gibi taze olması dileğiyle...`;
+  const greeting = isFollowUp ? "" : "Merhaba Kahve Sever, ";
+  return `${greeting}${body} Keyifle tüketmenizi diler, iyi günler dileriz. Gülümsemeniz daima kahvelerimiz gibi taze olması dileğiyle...`;
 }
 
 export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSend }: Props) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | Topic>("all");
-  const [topics, setTopics] = useState<Record<string, Topic>>({});\n  const [replyStages, setReplyStages] = useState<Record<string, "first" | "followup">>({});
+  const [topics, setTopics] = useState<Record<string, Topic>>({});
+  const [replyStages, setReplyStages] = useState<Record<string, "first" | "followup">>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState("");
   const filtered = useMemo(() => questions.filter((q) => {
