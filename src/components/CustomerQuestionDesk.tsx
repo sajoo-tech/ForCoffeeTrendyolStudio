@@ -24,8 +24,11 @@ const ORDER_NUMBER = /\b\d{8,14}\b/;
 const MACHINE_WORDS = /\b(delonghi|philips|siemens|arçelik|beko|krups|nespresso|sage|breville|gaggia|la marzocco|rocket|rancilio|fakir|karaca|grundig|melitta|jura|mokapot|moka pot|cezve|espresso makinesi|filtre kahve makinesi)\b/i;
 const GRIND_WORDS = /\b(espresso|filtre|filter|v60|chemex|french press|frenç pres|moka pot|mokapot|ince çekim|kalın çekim|öğütüm|öğütülmüş)\b/i;
 const COMPATIBILITY_WORDS = /\b(uygun mu|uyumlu mu|olur mu|kullanabilir miyim|kullanılır mı|makinemde olur mu)\b/i;
+const EXPLICIT_GRIND_REQUEST = /(öğüt(?:üm|ül|ür)?|çekim|çekebilir misiniz|espresso için çek|filtre için çek)/i;
+const APPRECIATION_WORDS = /(teşekkür|memnun|tercih ettiğim|tercihiniz|güven|hediye|gülümseme|iyi ki|harika|çok mutlu|değerli işletme|takdir)/i;
 
 function detectTopic(text: string): Topic {
+  if (APPRECIATION_WORDS.test(text) && !EXPLICIT_GRIND_REQUEST.test(text) && !COMPATIBILITY_WORDS.test(text)) return "Memnuniyet ve teşekkür";
   if (GRIND_WORDS.test(text) || COMPATIBILITY_WORDS.test(text) || MACHINE_WORDS.test(text)) return "Öğütüm ve makine";
   if (/kargo|teslimat|sipariş|nerede|takip|gecik|gönder/i.test(text)) return "Sipariş ve kargo";
   if (/tat|aroma|asid|ekşi|sert|yumuşak|kafein|menşei|ülke|çekirdek|kavurma|tazelik/i.test(text)) return "Ürün bilgisi";
