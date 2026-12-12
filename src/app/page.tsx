@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Activity, ArrowDownToLine, CheckCircle2, ChevronRight, CircleAlert, ClipboardList, Command, Database, Eye, Loader2, Package, RefreshCw, Search, ShieldCheck, ShoppingBag, Sparkles, Upload, X, Printer, Gauge } from "lucide-react";
+import { Activity, ArrowDownToLine, CheckCircle2, ChevronRight, CircleAlert, ClipboardList, Command, Database, Eye, Loader2, Package, RefreshCw, Search, ShieldCheck, ShoppingBag, Sparkles, Upload, X, Printer, Gauge, MessageCircle } from "lucide-react";
 import BusinessControlCenter from "../components/BusinessControlCenter";
 import CustomerQuestionDesk from "../components/CustomerQuestionDesk";
 import LabelPrintCenter from "../components/LabelPrintCenter";
