@@ -44,7 +44,7 @@ function makeDraft(question: CustomerQuestion, topic: Topic, isFollowUp = false)
   let body = "";
 
   if (topic === "Memnuniyet ve teşekkür") {
-    body = "Bu güzel sözleriniz bizi gerçekten çok mutlu etti. Bize duyduğunuz güven ve desteğiniz için gönülden teşekkür ederiz. Hediyemizi beğenmenize ayrıca sevindik. Tatlı espresso sevginizi ve kahvelerimizi keşfetmenizi bizimle paylaşmanız çok kıymetli. Güzel günlerde, keyifle tüketmenizi dileriz.";
+    body = "Bu güzel sözleriniz bizi gerçekten çok mutlu etti. Bize duyduğunuz güven ve desteğiniz için gönülden teşekkür ederiz. Hediyemizi beğenmenize ayrıca sevindik. Tatlı espresso sevginizi ve kahvelerimizi keşfetmenizi bizimle paylaşmanız bizim için çok kıymetli. İyi ki varsınız.";
   } else if (topic === "Öğütüm ve makine") {
     if (asksCompatibility) {
       body = hasMachine
@@ -93,9 +93,11 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
   function updateTopic(id: string, topic: Topic) {
     setTopics((current) => ({ ...current, [id]: topic }));
     const q = questions.find((item) => String(item.id) === id);
-    if (q) const stage = replyStages[id] || (topic === "Memnuniyet ve teşekkür" ? "followup" : "first");
-    setReplyStages((current) => ({ ...current, [id]: stage }));
-    setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") }));
+    if (q) {
+      const stage = replyStages[id] || (topic === "Memnuniyet ve teşekkür" ? "followup" : "first");
+      setReplyStages((current) => ({ ...current, [id]: stage }));
+      setDrafts((current) => ({ ...current, [id]: makeDraft(q, topic, stage === "followup") }));
+    }
   }
   function generate(q: CustomerQuestion) {
     const id = String(q.id);
@@ -119,7 +121,7 @@ export default function CustomerQuestionDesk({ questions, busy, onRefresh, onSen
       </div>
       <div className="qdToolbar">
         <label className="qdSearch"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Müşteri, ürün veya soru ara"/></label>
-        <label className="qdFilter"><span>Konu</span><select value={filter} onChange={(e) => setFilter(e.target.value as "all" | Topic)}><option value="all">Tüm konular</option><option>Memnuniyet ve teşekkür</option><option>Memnuniyet ve teşekkür</option><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select><ChevronDown size={14}/></label>
+        <label className="qdFilter"><span>Konu</span><select value={filter} onChange={(e) => setFilter(e.target.value as "all" | Topic)}><option value="all">Tüm konular</option><option>Memnuniyet ve teşekkür</option><option>Memnuniyet ve teşekkür</option><option>Memnuniyet ve teşekkür</option><option>Öğütüm ve makine</option><option>Ürün bilgisi</option><option>Sipariş ve kargo</option><option>Diğer</option></select><ChevronDown size={14}/></label>
         <span className="qdCount">{filtered.length} / {questions.length} soru</span>
       </div>
       {filtered.length ? <div className="qdList">{filtered.map((q) => {
