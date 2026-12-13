@@ -53,7 +53,7 @@ export default function LabelTemplateBatchImport() {
         updateProduct(match.slug, { frontOverride: `media:${media.id}` });
         assigned += 1;
       }
-      if (assigned) toast.success(`${assigned} ön etiket ürünüyle eşleştirildi. Önceki tasarımlar yedek şablon olarak korundu.`);
+      if (assigned) toast.success(`${assigned} ürünün ön pasaport görseli güncellendi. Arka pasaport tasarımları korundu.`);
       if (unmatched.length) toast.warning(`Eşleşmeyen dosyalar medya kütüphanesine eklendi: ${unmatched.join(", ")}`);
       if (!assigned) toast.info("Dosyalar medya kütüphanesine eklendi. Eşleşme için dosya adlarında ürün adı bulunmalı.");
     } catch (error) {
@@ -71,7 +71,7 @@ export default function LabelTemplateBatchImport() {
       <button type="button" className="w-full rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? "Etiketler aktarılıyor…" : "7 etiket ZIP dosyasını veya görselleri seç"}
       </button>
-      <input ref={input} type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple className="hidden" onChange={(event) => void importTemplates(event.target.files)} />
+      <input ref={input} type="file" accept=".zip,image/png,image/jpeg,image/webp,image/svg+xml" multiple className="hidden" onChange={(event) => void importTemplates(event.target.files)} />
       <div className="grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
         {MATCHERS.map((item) => <span key={item.slug}>• {item.label}</span>)}
       </div>
