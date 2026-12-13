@@ -51,17 +51,31 @@ const PASSPORT_ROWS: Array<[string,string,string,string,string,string,string,str
 ];
 
 const splitFlavorNotes = (value:string) => value.split(/[,;•]/).map(v=>v.trim()).filter(Boolean);
-const flavorIcon = (value:string) => {
+const flavorKind = (value:string) => {
   const s=value.toLocaleLowerCase("tr-TR");
-  if (/çikolata|kakao|bitter/.test(s)) return "🍫";
-  if (/karamel|bal|tatlı/.test(s)) return "🍯";
-  if (/fındık|ceviz|badem|kuruyemiş/.test(s)) return "🌰";
-  if (/portakal|mandalina|narenciye|greyfurt|limon/.test(s)) return "🍊";
-  if (/çiçek|yasemin/.test(s)) return "🌼";
-  if (/şeftali|elma|meyve|üzüm|frenk/.test(s)) return "🍑";
-  if (/baharat|odunsu|sedir|toprak/.test(s)) return "🌿";
-  if (/vanilya/.test(s)) return "🌼";
-  return "☕";
+  if (/çikolata|kakao|bitter/.test(s)) return "chocolate";
+  if (/karamel|bal|tatlı/.test(s)) return "honey";
+  if (/fındık|ceviz|badem|kuruyemiş/.test(s)) return "nut";
+  if (/portakal|mandalina|narenciye|greyfurt|limon/.test(s)) return "citrus";
+  if (/çiçek|yasemin/.test(s)) return "flower";
+  if (/şeftali|elma|meyve|üzüm|frenk/.test(s)) return "fruit";
+  if (/baharat|odunsu|sedir|toprak/.test(s)) return "leaf";
+  if (/vanilya/.test(s)) return "vanilla";
+  return "bean";
+};
+const flavorIcon = (value:string) => {
+  const shape:Record<string,string> = {
+    chocolate:'<path d="M8 8 24 4l12 5-16 5z"/><path d="m8 8 12 6v20L8 28z"/><path d="m20 14 16-5v20l-16 5z"/><path d="M14 9v20M27 12v19"/>',
+    honey:'<path d="M22 3C18 10 10 18 10 25a12 12 0 0 0 24 0C34 18 26 10 22 3Z"/><path d="M16 26c1 4 4 6 8 6"/>',
+    nut:'<path d="M22 5C11 5 7 14 9 24c2 9 9 13 15 9 7 4 14-2 14-11C38 12 31 5 22 5Z"/><path d="M22 7c-4 7-4 17 2 25"/>',
+    citrus:'<circle cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="4"/><path d="M22 5v13m0 8v13M5 22h13m8 0h13M10 10l9 9m6 6 9 9m0-24-9 9m-6 6-9 9"/>',
+    flower:'<circle cx="22" cy="22" r="5"/><circle cx="22" cy="9" r="6"/><circle cx="35" cy="22" r="6"/><circle cx="22" cy="35" r="6"/><circle cx="9" cy="22" r="6"/>',
+    fruit:'<path d="M22 14c-9-9-19-1-16 11 2 9 9 15 16 10 7 5 14-1 16-10 3-12-7-20-16-11Z"/><path d="M22 14c-1-7 3-11 9-12"/><path d="M24 8c5-4 10-3 12 1-5 3-9 3-12-1Z"/>',
+    leaf:'<path d="M7 36C8 15 19 5 39 6c0 20-10 31-32 30Z"/><path d="M8 36 31 13M17 27l-1-9m10 1 9 1"/>',
+    vanilla:'<path d="M22 22 11 7m11 15L33 7M22 22l15 10M22 22 7 32"/><circle cx="22" cy="22" r="5"/><path d="M11 7c-4-1-6 1-6 4 4 1 6-1 6-4Zm22 0c4-1 6 1 6 4-4 1-6-1-6-4Z"/>',
+    bean:'<path d="M22 5C9 5 5 16 9 28c4 12 18 14 26 4 8-11 1-27-13-27Z"/><path d="M29 7c-8 7-12 16-11 29"/>'
+  };
+  return '<svg viewBox="0 0 44 44" aria-hidden="true" class="flavorGlyph"><g fill="#efe6d2" stroke="#9d804c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+shape[flavorKind(value)]+'</g></svg>';
 };
 const ratingDots = (value:string) => {
   const s=value.toLocaleLowerCase("tr-TR");
@@ -132,6 +146,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     popup.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>For Coffee · Ürün Pasaportu</title><style>
       @page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#17191d}.passport{width:194mm;min-height:280mm;border:1.2px solid #1c2228;border-radius:5mm;padding:7mm;margin:0 auto 8mm;display:flex;flex-direction:column;gap:4mm;break-after:page}.passport:last-child{break-after:auto}
       header{display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:4mm}.mark{width:17mm;height:17mm;border:1px solid #b49a62;border-radius:3mm;display:grid;place-items:center;font:bold 18pt Arial;color:#a4874f}.brand b{font:900 22pt Arial;letter-spacing:1px;display:block}.brand small{font:700 7pt Arial;letter-spacing:2px;display:block;border-top:1px solid #aaa;padding-top:1mm}.seal{width:23mm;height:23mm;border:2px double #b49a62;border-radius:50%;display:grid;place-content:center;text-align:center;color:#9c7d42;font-size:17pt}.seal small{font:bold 5pt Arial;line-height:1.3}h1{text-align:center;font:bold 25pt Georgia;margin:0;text-transform:uppercase}.subtitle{text-align:center;color:#997c45;font:bold 8pt Arial;letter-spacing:2px;margin-top:-3mm}
+      .flavorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm;padding:4mm!important;align-content:center}.flavorItem{display:grid;justify-items:center;align-content:center;gap:1mm;text-align:center;min-width:0}.flavorGlyph{width:10mm;height:10mm}.flavorItem b{font-size:8pt;line-height:1.2}.ratingDots{font:700 12pt Arial;letter-spacing:2px;color:#b18d4e}.ratings small{font:8pt Arial;color:#666}
       .two{display:grid;grid-template-columns:.8fr 1.2fr;gap:4mm}.two section{border:1.5px solid #b49a62;border-radius:5mm;overflow:hidden;min-height:49mm}.two h2,.grind h2,.storage h2{margin:0;background:#26343c;color:#fff;text-align:center;padding:2.5mm;font:bold 11pt Arial;letter-spacing:.5px}.tasteBody{padding:7mm;font-size:13pt;line-height:1.5;min-height:35mm}.origin p{display:grid;grid-template-columns:29mm 5mm 1fr;gap:2mm;margin:0;padding:2mm 4mm;border-bottom:1px solid #ddd;font-size:11pt}.origin p:last-child{border:0}.origin strong{font-weight:600}
       .ratings{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #20252a;border-radius:4mm;padding:4mm}.ratings div{text-align:center;border-right:1px solid #bbb;display:grid;gap:2mm}.ratings div:last-child{border:0}.ratings b{font-size:11pt}.ratings strong{font:700 10pt Arial;color:#997c45}
       .grind{border:1px solid #222;border-radius:4mm;overflow:hidden}.grind p{text-align:center;padding:3mm;margin:0;font-size:11pt}
@@ -148,7 +163,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
         <div className="passportEditorHead"><div><small>SEÇİLİ ÜRÜN · {profile.code}</small><h3>{product.title}</h3></div><span><BadgeCheck size={15}/> Ürüne özel kodlar atandı</span></div>
         <div className="roastControl"><label><CalendarDays size={17}/> Roast Date <input type="date" value={roastDate} onChange={e=>updateDate(e.target.value)}/></label><div><small>BEST BEFORE · T.E.T.T.</small><b>{bestBefore?fmt(bestBefore):"Roast Date seçildiğinde hesaplanır"}</b><span>Roast Date + 1 takvim yılı</span></div></div>
         <div className="passportPreview"><div className="passportLogo"><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div><div className="passportBadge">✦<small>INTERNAL QC<br/>PASSPORT</small></div><h2>{product.title}</h2><p className="passportSub">SPECIALTY COFFEE · GRADE ONE QUALITY · PRODUCT CODE {profile.code}</p>
-          <div className="passportInfo"><section><h4>TAT PROFİLİ</h4><div className="passportFlavorGrid">{splitFlavorNotes(profile.tasting).map((note,i)=><div className="passportFlavorItem" key={i}><span>{flavorIcon(note)}</span><b>{note}</b></div>)}</div></section><section><h4>MENŞEİ BİLGİLERİ</h4>{[["Ülke",profile.origin],["Bölge",profile.region],["Rakım",profile.altitude],["Çeşit",profile.variety],["Yöntem",profile.process]].map(([k,v])=><p key={k}><b>{k}</b><span>:</span>{v||"—"}</p>)}</section></div>
+          <div className="passportInfo"><section><h4>TAT PROFİLİ</h4><div className="passportFlavorGrid">{splitFlavorNotes(profile.tasting).map((note,i)=><div className="passportFlavorItem" key={i}><span dangerouslySetInnerHTML={{__html:flavorIcon(note)}}/><b>{note}</b></div>)}</div></section><section><h4>MENŞEİ BİLGİLERİ</h4>{[["Ülke",profile.origin],["Bölge",profile.region],["Rakım",profile.altitude],["Çeşit",profile.variety],["Yöntem",profile.process]].map(([k,v])=><p key={k}><b>{k}</b><span>:</span>{v||"—"}</p>)}</section></div>
           <div className="passportRatings">{[["GÖVDE",profile.body],["ASİDİTE",profile.acidity],["KAVRUM",profile.roast]].map(([k,v])=><div key={k}><b>{k}</b><strong className="ratingDots">{ratingDots(v)}</strong><small>{v||"—"}</small></div>)}</div>
           <div className="passportGrind"><b>ÖĞÜTÜLME SEÇİMİ</b><span>{profile.grind||"Çekirdek · Espresso · Moka Pot · Filtre · French Press"}</span></div>
           <div className="passportDates"><div><small>ROAST DATE</small><b>{roastDate?fmt(roastDate):"—"}</b><small>BEST BEFORE</small><b>{bestBefore?fmt(bestBefore):"—"}</b></div><div><small>LOT / BATCH</small><b>{profile.lot||"—"}</b><small>FOR COFFEE QC · PASSPORT ID</small><b>{profile.certificate||"—"}</b></div></div>
