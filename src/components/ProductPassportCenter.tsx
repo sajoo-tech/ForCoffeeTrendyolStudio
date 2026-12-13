@@ -401,7 +401,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       grind: profile?.grind, roastDate, bestBefore, lot: lotValue, certificate: certificateValue,
       variants: product.variants || []
     } : null,
-    products: products.map(p => ({groupId:p.groupId,title:p.title,variantCount:p.variantCount,totalStock:p.totalStock})),
+    products: products.map(p => ({groupId:p.groupId,title:p.title,variantCount:p.variantCount,totalStock:p.totalStock,minPrice:p.minPrice??null,maxPrice:p.maxPrice??null,variants:p.variants||[]})),
     updatedAt: new Date().toISOString()
   };
   async function sendStudioSync() {
