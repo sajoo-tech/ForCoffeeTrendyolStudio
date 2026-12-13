@@ -369,8 +369,8 @@
   },
   "honduras": {
     "category": "Single Origin",
-    "lot": "",
-    "cert": "",
+    "lot": "FC-LT-HN7Q4M",
+    "cert": "FC-CR-HN8K2P",
     "name": "Honduras",
     "origin": "Honduras",
     "region": "Marcala (La Paz)",
@@ -415,8 +415,8 @@
   },
   "kolombiya-huila": {
     "category": "Single Origin",
-    "lot": "",
-    "cert": "",
+    "lot": "FC-LT-KH5N9R",
+    "cert": "FC-CR-KH3V7D",
     "name": "Kolombiya Huila",
     "origin": "Kolombiya",
     "region": "Huila (Pitalito / Acevedo)",
