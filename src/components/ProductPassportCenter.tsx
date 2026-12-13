@@ -401,7 +401,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     const gold="#b49a62",navy="#182b3c",ink="#17191d",muted="#6d737b";
     const box=(x:number,y:number,bw:number,bh:number,title:string)=>{ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.strokeRect(x,y,bw,bh);ctx.fillStyle=navy;ctx.fillRect(x,y,bw,82);ctx.fillStyle="#fff";ctx.font="bold 42px Arial";ctx.textAlign="center";ctx.fillText(title,x+bw/2,y+56);};
     const txt=(s:string,x:number,y:number,size=38,bold=false,color=ink,align:CanvasTextAlign="left")=>{ctx.fillStyle=color;ctx.font=(bold?"700 ":"400 ")+size+"px Arial";ctx.textAlign=align;ctx.fillText(s,x,y);};
-    const wrap=(s:string,x:number,y:number,max:number,size=36,line=48)=>{ctx.font="400 "+size+"px Arial";let row="",yy=y;s.split(/\\s+/).forEach(word=>{const next=row?row+" "+word:word;if(ctx.measureText(next).width>max&&row){txt(row,x,yy,size,false);row=word;yy+=line;}else row=next;});if(row)txt(row,x,yy,size,false);return yy+line;};
+    const wrap=(s:string,x:number,y:number,max:number,size=36,line=48)=>{ctx.font="400 "+size+"px Arial";let row="",yy=y;s.split(/\s+/).forEach(word=>{const next=row?row+" "+word:word;if(ctx.measureText(next).width>max&&row){txt(row,x,yy,size,false);row=word;yy+=line;}else row=next;});if(row)txt(row,x,yy,size,false);return yy+line;};
     ctx.strokeStyle=ink;ctx.lineWidth=8;ctx.strokeRect(55,55,w-110,h-110);
     txt("FOR COFFEE",130,190,92,true);txt("COFFEE ROASTING ACADEMY",135,250,31,true,gold);
     ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.arc(1880,175,90,0,Math.PI*2);ctx.stroke();txt("FC",1880,195,62,true,gold,"center");txt("QUALITY",1880,235,20,true,gold,"center");
