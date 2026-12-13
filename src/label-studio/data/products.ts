@@ -16,14 +16,38 @@ import turkDecaf from "@/assets/labels/turkdecaf.png.asset.json";
 import peruDecaf from "@/assets/labels/perudecaf.png.asset.json";
 import backTemplate from "@/assets/labels/back-label-balanced.webp.asset.json";
 import productSheet from "./productSheet.json";
+import colombiaSupremoBack from "@/assets/labels/back/colombia-supremo.webp.asset.json";
+import espressoAfricanGoldBack from "@/assets/labels/back/espresso-african-gold.webp.asset.json";
+import ethiopianSidamoBack from "@/assets/labels/back/ethiopian-sidamo.webp.asset.json";
+import guatemalaAntiguaBack from "@/assets/labels/back/guatemala-antigua.webp.asset.json";
+import jamaicaBlueMountainBack from "@/assets/labels/back/jamaica-blue-mountain.webp.asset.json";
+import kenyaAaBack from "@/assets/labels/back/kenya-aa.webp.asset.json";
+import mokaPotBlendBack from "@/assets/labels/back/moka-pot-blend.webp.asset.json";
+import nicaraguaGoldBack from "@/assets/labels/back/nicaragua-gold.webp.asset.json";
+import peruPapagayoBack from "@/assets/labels/back/peru-papagayo-grade-1.webp.asset.json";
+import specialEspressoBack from "@/assets/labels/back/special-espresso-blend.webp.asset.json";
+import specialFilterBack from "@/assets/labels/back/special-filter-blend.webp.asset.json";
+import sumatraBlueBatakBack from "@/assets/labels/back/sumatra-blue-batak.webp.asset.json";
+import ugandaBigusiBack from "@/assets/labels/back/uganda-bigusi.webp.asset.json";
 
 export const BACK_TEMPLATE_URL = backTemplate.url;
 
 /** Finished per-product back labels, keyed by product slug (file name = slug). */
-export const PRODUCT_BACK_URLS: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<{ url: string }>("@/assets/labels/back/*.webp.asset.json", { eager: true, import: "default" }))
-    .map(([path, a]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), a.url]),
-);
+export const PRODUCT_BACK_URLS: Record<string, string> = {
+  "colombia-supremo": colombiaSupremoBack.url,
+  "espresso-african-gold": espressoAfricanGoldBack.url,
+  "ethiopian-sidamo": ethiopianSidamoBack.url,
+  "guatemala-antigua": guatemalaAntiguaBack.url,
+  "jamaica-blue-mountain": jamaicaBlueMountainBack.url,
+  "kenya-aa": kenyaAaBack.url,
+  "moka-pot-blend": mokaPotBlendBack.url,
+  "nicaragua-gold": nicaraguaGoldBack.url,
+  "peru-papagayo-grade-1": peruPapagayoBack.url,
+  "special-espresso-blend": specialEspressoBack.url,
+  "special-filter-blend": specialFilterBack.url,
+  "sumatra-blue-batak": sumatraBlueBatakBack.url,
+  "uganda-bigusi": ugandaBigusiBack.url,
+};
 type Seed = Omit<ProductInfo, "weight" | "subtitle"> & { weight?: string; subtitle?: string };
 
 /** subtitle "" = automatic ("Kategori · Menşei"). */
