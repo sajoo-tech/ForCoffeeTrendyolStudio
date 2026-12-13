@@ -4,7 +4,6 @@ import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDes
 import { randomLevels } from "./levels";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../data/products";
 import productSheet from "../data/productSheet.json";
-import { tasteLines } from "./tokens";
 
 export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partial<ProductInfo> };
 
@@ -364,27 +363,6 @@ export function upgradeProductFrontImages(s: StudioState): StudioState {
     }),
   );
   return { ...s, products };
-}
-
-/** Apply this product revision once, preserving all artwork, other products and print settings. */
-export function upgradeAfricanGold(s: StudioState): StudioState {
-  const product = s.products[AFRICAN_GOLD_SLUG];
-  if (!product) return s;
-  const { lot, cert, levels, ...info } = productSheet[AFRICAN_GOLD_SLUG];
-  const [taste1 = "", taste2 = "", taste3 = "", taste4 = ""] = tasteLines(info);
-  const updated: ProductState = {
-    ...product,
-    info: { ...product.info, ...info, taste1, taste2, taste3, taste4 },
-    levels: { body: levels.body, acidity: levels.acidity, roast: 4 },
-    ...AFRICAN_GOLD_DATES,
-    tettManual: true,
-    shelfLifeMonths: 12,
-    lot,
-    cert,
-    grinds: [],
-    updatedAt: Date.now(),
-  };
-  return { ...s, products: { ...s.products, [AFRICAN_GOLD_SLUG]: updated } };
 }
 
 /** Upgrade only recognized origin fields on fixed back labels; never overwrite product data or custom artwork. */
