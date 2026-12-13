@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, CalendarDays, FileBadge, FileDown, Printer, Search } from "lucide-react";
 
 type Product = { groupId: string; title: string; variants?: any[]; [key: string]: any };
@@ -365,6 +365,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const [search,setSearch] = useState("");
   const [selected,setSelected] = useState("");
   const [showFullStudio,setShowFullStudio] = useState(false);
+  const studioFrameRef = useRef<HTMLIFrameElement|null>(null);
+  const [studioSyncStatus,setStudioSyncStatus] = useState("Stüdyo bağlantısı bekleniyor");
   const [roastDates,setRoastDates] = useState<Record<string,string>>({});
   const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
   const product = products.find(p=>p.groupId===selected) || products[0];
@@ -388,6 +390,55 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const profile = product ? getPassportData(product) : null;
   const lotValue = passportCodes[selectedId]?.lot ?? profile?.lot ?? "";
   const certificateValue = passportCodes[selectedId]?.certificate ?? profile?.certificate ?? "";
+  const studioSyncPayload = {
+    schemaVersion: 1,
+    selectedProduct: product ? {
+      groupId: product.groupId, title: product.title, code: profile?.code,
+      origin: profile?.origin, region: profile?.region, altitude: profile?.altitude,
+      variety: profile?.variety, process: profile?.process, tasting: profile?.tasting,
+      body: profile?.body, acidity: profile?.acidity, roast: profile?.roast,
+      grind: profile?.grind, roastDate, bestBefore, lot: lotValue, certificate: certificateValue,
+      variants: product.variants || []
+    } : null,
+    products: products.map(p => ({groupId:p.groupId,title:p.title,variantCount:p.variantCount,totalStock:p.totalStock})),
+    updatedAt: new Date().toISOString()
+  };
+  function sendStudioSync() {
+    const target = studioFrameRef.current?.contentWindow;
+    if (!target) { setStudioSyncStatus("Stüdyo henüz yüklenmedi"); return; }
+    target.postMessage({channel:"FORCOFFEE_LABEL_STUDIO",type:"SYNC_INIT",payload:studioSyncPayload},"https://bean-to-label.lovable.app");
+    setStudioSyncStatus("Ürün verileri gönderildi");
+  }
+  useEffect(() => {
+    const onStudioMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://bean-to-label.lovable.app" || event.source !== studioFrameRef.current?.contentWindow) return;
+      const message = event.data;
+      if (!message || message.channel !== "FORCOFFEE_LABEL_STUDIO" || typeof message.type !== "string") return;
+      if (message.type === "STUDIO_READY") { setStudioSyncStatus("Stüdyo bağlı"); sendStudioSync(); return; }
+      if (message.type === "DOCUMENT_SAVED" && message.payload && typeof message.payload === "object") {
+        try {
+          const current = JSON.parse(localStorage.getItem("forcoffee-label-studio-documents-v1") || "[]");
+          const docs = Array.isArray(current) ? current : [];
+          const doc = message.payload;
+          const next = [...docs.filter((x:any) => x.id !== doc.id), doc];
+          localStorage.setItem("forcoffee-label-studio-documents-v1", JSON.stringify(next));
+          setStudioSyncStatus("Tasarım Trendyol Studio'ya kaydedildi");
+        } catch { setStudioSyncStatus("Tasarım kaydedilemedi"); }
+      }
+      if (message.type === "PRODUCT_META_UPDATED" && message.payload?.groupId) {
+        const {groupId,roastDate,lot,certificate} = message.payload;
+        if (typeof roastDate === "string") setRoastDates(old => ({...old,[groupId]:roastDate}));
+        setPassportCodes(old => ({...old,[groupId]:{lot:String(lot ?? old[groupId]?.lot ?? ""),certificate:String(certificate ?? old[groupId]?.certificate ?? "")}}));
+        setStudioSyncStatus("Ürün bilgileri karşılıklı senkronize edildi");
+      }
+      if (message.type === "TEMPLATE_LIBRARY_UPDATED" && Array.isArray(message.payload)) {
+        localStorage.setItem("forcoffee-label-studio-templates-v1", JSON.stringify(message.payload));
+        setStudioSyncStatus("Şablon kütüphanesi senkronize edildi");
+      }
+    };
+    window.addEventListener("message", onStudioMessage);
+    return () => window.removeEventListener("message", onStudioMessage);
+  }, [selectedId, roastDate, bestBefore, lotValue, certificateValue, products]);
   function updateDate(value:string) {
     if (!selectedId) return;
     setRoastDates(s=>({...s,[selectedId]:value}));
@@ -482,8 +533,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
           <footer>www.forcoffeetr.com　 |　 @forcoffeetr　 |　 GRADE ONE QUALITY</footer>
         </div>
         <div className="passportActions"><button onClick={()=>printPassports(false)}><Printer size={16}/> PDF / Yazdır</button><button onClick={()=>product&&downloadPassportPng(product)}><FileDown size={16}/> PNG · 600 DPI indir</button><button onClick={()=>printPassports(true)} disabled={!products.length}>Tüm ürün pasaportlarını yazdır</button></div>
-        <div className="fullStudioLaunch"><div><b>Gelişmiş Etiket Tasarım Stüdyosu</b><small>Katmanlar, sürükle-bırak, görsel kütüphanesi, şablonlar ve çok sayfalı A4 baskı.</small></div><button onClick={()=>setShowFullStudio(v=>!v)}>{showFullStudio?"Stüdyoyu kapat":"Stüdyoyu bu panelde aç"}</button><a href="https://bean-to-label.lovable.app/" target="_blank" rel="noreferrer">Ayrı pencerede aç ↗</a></div>
-        {showFullStudio&&<div className="fullStudioFrame"><iframe title="For Coffee gelişmiş etiket tasarım stüdyosu" src="https://bean-to-label.lovable.app/" allow="clipboard-read; clipboard-write; fullscreen" loading="lazy"/><p>Gömülü ekran açılmazsa <a href="https://bean-to-label.lovable.app/" target="_blank" rel="noreferrer">gelişmiş stüdyoyu ayrı pencerede açın.</a></p></div>}
+        <div className="fullStudioLaunch"><div><b>Gelişmiş Etiket Tasarım Stüdyosu</b><small>Katmanlar, sürükle-bırak, görsel kütüphanesi, şablonlar ve çok sayfalı A4 baskı.</small><small className="studioSyncStatus">Senkronizasyon: {studioSyncStatus}</small></div><button onClick={()=>setShowFullStudio(v=>!v)}>{showFullStudio?"Stüdyoyu kapat":"Stüdyoyu bu panelde aç"}</button><a href="https://bean-to-label.lovable.app/" target="_blank" rel="noreferrer">Ayrı pencerede aç ↗</a></div>
+        {showFullStudio&&<div className="fullStudioFrame"><iframe ref={studioFrameRef} title="For Coffee gelişmiş etiket tasarım stüdyosu" src="https://bean-to-label.lovable.app/" allow="clipboard-read; clipboard-write; fullscreen" loading="lazy" onLoad={sendStudioSync}/><p>Gömülü ekran açılmazsa <a href="https://bean-to-label.lovable.app/" target="_blank" rel="noreferrer">gelişmiş stüdyoyu ayrı pencerede açın.</a></p></div>}
       </div>:<div className="passportEmpty">Ürün pasaportunu görüntülemek için ürün kataloğunu yükleyin.</div>}
     </div>
   </section>;
