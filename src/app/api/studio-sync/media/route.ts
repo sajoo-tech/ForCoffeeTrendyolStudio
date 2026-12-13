@@ -55,13 +55,22 @@ export async function POST(request:NextRequest) {
 export async function PATCH(request:NextRequest) {
   try {
     const body=await request.json();
-    if(typeof body?.id!=="string"||! /^[a-zA-Z0-9_-]{1,100}$/.test(body.id)||typeof body?.name!=="string") return json({error:"Geçersiz görsel bilgisi."},400);
-    await rest("/rest/v1/studio_sync_media?workspace_id=eq."+WORKSPACE+"&media_id=eq."+encodeURIComponent(body.id),{
-      method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({file_name:body.name.slice(0,240),updated_at:new Date().toISOString()})
+    const id=String(body?.id||"");
+    const type=String(body?.type||"");
+    if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)||!/^image\/(png|jpeg|webp|svg\+xml)$/.test(type)) return json({error:"Geçersiz görsel bilgisi."},400);
+    const extension=type==="image/jpeg"?"jpg":type==="image/svg+xml"?"svg":type.split("/")[1];
+    const storagePath=WORKSPACE+"/"+id+"."+extension;
+    await rest("/rest/v1/studio_sync_media?on_conflict=workspace_id,media_id",{
+      method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify([{
+        workspace_id:WORKSPACE,media_id:id,file_name:String(body.name||"gorsel").slice(0,240),
+        mime_type:type,file_size:Number(body.size)||0,width:Number(body.width)||0,
+        height:Number(body.height)||0,storage_path:storagePath,updated_at:new Date().toISOString()
+      }])
     });
     return json({ok:true});
   } catch(error) {
-    return json({error:error instanceof Error?error.message:"Görsel adı senkronize edilemedi."},503);
+    return json({error:error instanceof Error?error.message:"Görsel bilgisi kaydedilemedi."},503);
   }
 }
 
