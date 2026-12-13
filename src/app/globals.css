@@ -145,3 +145,10 @@
 .passportFlavorItem{display:grid;justify-items:center;gap:3px;text-align:center;min-width:0}
 .passportFlavorItem span{font-size:25px;line-height:1.15}.passportFlavorItem b{font-size:10px;line-height:1.2;font-weight:600}
 .passportRatings .ratingDots{font:700 13px Arial;letter-spacing:2px;color:#a78b55}.passportRatings small{font-size:9px;color:#777}
+
+.passportFlavorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;align-content:center;min-height:115px}
+.passportFlavorItem{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.passportFlavorItem .flavorGlyph{width:34px;height:34px;display:block}
+.passportFlavorItem b{font-size:10px;line-height:1.25;font-weight:600}
+.passportRatings .ratingDots{font:700 13px Arial;letter-spacing:2px;color:#a78b55}
+.passportRatings small{font-size:9px;color:#777}
