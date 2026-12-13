@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import JSZip from "jszip";
 import { useStudio } from "../label-studio/store";
-import { frontLabelDesign } from "../label-studio/lib/design";
 
 const MATCHERS: Array<{ slug: string; terms: string[]; label: string }> = [
   { slug: "nicaragua-gold", terms: ["nicaragua", "nikaragua"], label: "Nicaragua Gold" },
@@ -21,7 +20,7 @@ function normalize(value: string) {
 }
 
 export default function LabelTemplateBatchImport() {
-  const { addFiles, updateProduct, state, saveAsTemplate } = useStudio();
+  const { addFiles, updateProduct } = useStudio();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -50,10 +49,8 @@ export default function LabelTemplateBatchImport() {
         const filename = normalize(media.name);
         const match = MATCHERS.find((item) => item.terms.some((term) => filename.includes(normalize(term))));
         if (!match) { unmatched.push(media.name); continue; }
-        const current = state.products[match.slug];
-        const backupName = match.label + " — Arka Etiket Yedeği";
-        if (current && !state.templates.some((template) => template.name === backupName)) saveAsTemplate(backupName, current.design);
-        updateProduct(match.slug, { frontOverride: `media:${media.id}`, design: frontLabelDesign(), templateId: "tpl-front" });
+        // Import the front artwork only. Preserve the existing product back-passport design and its layers.
+        updateProduct(match.slug, { frontOverride: `media:${media.id}` });
         assigned += 1;
       }
       if (assigned) toast.success(`${assigned} ön etiket ürünüyle eşleştirildi. Önceki tasarımlar yedek şablon olarak korundu.`);
@@ -70,7 +67,7 @@ export default function LabelTemplateBatchImport() {
   return (
     <section className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
       <div className="text-sm font-semibold">Hazır ürün etiketlerini içe aktar</div>
-      <p className="text-xs text-muted-foreground">Yedi etiketi tek ZIP dosyasıyla veya ayrı görseller halinde seçin. Dosya adlarına göre ürünlerle otomatik eşleştirilir; görseller medya kütüphanesine kaydedilip bulutla senkronize edilir.</p>
+      <p className="text-xs text-muted-foreground">Yedi etiketi tek ZIP dosyasıyla veya ayrı görseller halinde seçin. Dosya adlarına göre ürünlerle otomatik eşleştirilir; yalnızca ön pasaport görseli güncellenir. Mevcut arka pasaport tasarımı ve katmanları korunur; görseller medya kütüphanesine kaydedilip bulutla senkronize edilir.</p>
       <button type="button" className="w-full rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? "Etiketler aktarılıyor…" : "7 etiket ZIP dosyasını veya görselleri seç"}
       </button>
