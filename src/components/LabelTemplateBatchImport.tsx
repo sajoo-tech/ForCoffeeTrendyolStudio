@@ -36,7 +36,7 @@ export default function LabelTemplateBatchImport() {
         for (const zipFile of zipFiles) {
           const archive = await JSZip.loadAsync(zipFile);
           for (const entry of Object.values(archive.files)) {
-            if (entry.dir || !/\\.(png|jpe?g|webp|svg)$/i.test(entry.name)) continue;
+            if (entry.dir || !/\.(png|jpe?g|webp|svg)$/i.test(entry.name)) continue;
             const blob = await entry.async("blob");
             expanded.push(new File([blob], entry.name.split("/").pop() || "etiket.webp", { type: blob.type || "image/webp" }));
           }
