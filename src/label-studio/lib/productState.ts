@@ -43,12 +43,18 @@ function productBackFor(slug: string): Pick<ProductState, "templateId" | "design
   return url ? { templateId: PRODUCT_BACK_TEMPLATE_ID, design: productBackDesign(url) } : { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
 }
 
-/** Switches products that have a finished back label to it; product data and dates are kept. */
+/** Refresh every catalog product to the current back-label system and fill missing batch/certificate references. */
 export function upgradeProductBackLabels(s: StudioState): StudioState {
   const products = { ...s.products };
   for (const [slug, p] of Object.entries(products)) {
-    const hasGeneratedBack = p.design.layers.some((l) => l.type === "image" && l.src === `/labels/back/${slug}.svg`);
-    if (PRODUCT_BACK_URLS[slug] || hasGeneratedBack) products[slug] = { ...p, ...productBackFor(slug) };
+    const row = productSheet[slug as keyof typeof productSheet];
+    const back = productBackFor(slug);
+    products[slug] = {
+      ...p,
+      ...back,
+      lot: p.lot?.trim() ? p.lot : row?.lot ?? "",
+      cert: p.cert?.trim() ? p.cert : row?.cert ?? "",
+    };
   }
   return { ...s, products };
 }
