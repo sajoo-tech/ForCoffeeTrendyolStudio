@@ -443,8 +443,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       const flavor=data.tasting;
       const ratings=[["GÖVDE",data.body],["ASİDİTE",data.acidity],["KAVRUM",data.roast]];
       const grind=data.grind;
-      const lot=data.lot;
-      const cert=data.certificate;
+      const lot=passportCodes[p.groupId]?.lot ?? data.lot;
+      const cert=passportCodes[p.groupId]?.certificate ?? data.certificate;
       return `<article class="passport">
         <header><div class="brand"><div class="mark">FC</div><div><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div></div><div class="seal">✦<small>FOR COFFEE<br/>QUALITY</small></div></header>
         <h1>${safe(shortName(p.title))}</h1><div class="subtitle">SPECIALTY COFFEE · GRADE ONE QUALITY · PRODUCT CODE ${safe(data.code)}</div>
