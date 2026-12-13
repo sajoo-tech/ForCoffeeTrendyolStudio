@@ -406,7 +406,10 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   function sendStudioSync() {
     const target = studioFrameRef.current?.contentWindow;
     if (!target) { setStudioSyncStatus("Stüdyo henüz yüklenmedi"); return; }
-    target.postMessage({channel:"FORCOFFEE_LABEL_STUDIO",type:"SYNC_INIT",payload:studioSyncPayload},"https://bean-to-label.lovable.app");
+    let savedDocuments:any[] = [], savedTemplates:any[] = [];
+    try { savedDocuments = JSON.parse(localStorage.getItem("forcoffee-label-studio-documents-v1") || "[]"); } catch {}
+    try { savedTemplates = JSON.parse(localStorage.getItem("forcoffee-label-studio-templates-v1") || "[]"); } catch {}
+    target.postMessage({channel:"FORCOFFEE_LABEL_STUDIO",type:"SYNC_INIT",payload:{...studioSyncPayload,savedDocuments,savedTemplates}},"https://bean-to-label.lovable.app");
     setStudioSyncStatus("Ürün verileri gönderildi");
   }
   useEffect(() => {
