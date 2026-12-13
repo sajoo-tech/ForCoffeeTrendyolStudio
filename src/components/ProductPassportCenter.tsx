@@ -64,7 +64,9 @@ const flavorIcon = (value:string) => {
   return "☕";
 };
 const ratingDots = (value:string) => {
-  const n=Number(value.match(/([1-5])\s*\/\s*5/)?.[1]||0);
+  const s=value.toLocaleLowerCase("tr-TR");
+  const parsed=Number(value.match(/([1-5])\s*\/\s*5/)?.[1]||0);
+  const n=parsed || (/çok koyu|fransız|dark/.test(s)?5:/koyu|orta-koyu/.test(s)?4:/açık-orta|orta|medium/.test(s)?3:/açık|light/.test(s)?2:0);
   return n ? "●".repeat(n)+"○".repeat(5-n) : "—";
 };
 const normalizeName = (v:string) => v.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]+/g," ").trim();
