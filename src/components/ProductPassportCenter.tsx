@@ -27,6 +27,37 @@ const pick = (p: Product, keys: string[]) => {
 };
 const safe = (v: any) => String(v ?? "—").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] || c));
 
+type PassportData = { code:string; lot:string; certificate:string; origin:string; region:string; altitude:string; variety:string; process:string; tasting:string; body:string; acidity:string; roast:string; grind:string };
+const PASSPORT_ROWS: Array<[string,string,string,string,string,string,string,string,string,string,string,string,string]> = [
+["Colombia Supremo","FC-SO01","FC-LOT-001","FC-QC-001","Kolombiya","Huila","1.400–1.900 m","Arabica · Caturra / Castillo","Yıkanmış","Karamel, sütlü çikolata, fındık, tatlı bitiş","4/5 · Dolgun","3/5 · Dengeli","Orta"],
+["Costa Rica Tarrazu","FC-SO00","FC-LOT-002","FC-QC-002","Kosta Rika","Tarrazu","1.200–1.900 m","Arabica · Caturra / Catuai","Yıkanmış","Karamel, kuru meyve, narenciye, badem","3/5 · Orta","4/5 · Canlı","Orta"],
+["Kafeinsiz Turk Kahvesi","FC-KS13","FC-LOT-003","FC-QC-003","Harman","Türk kahvesi için seçilmiş kahveler","Değişken","Arabica ağırlıklı harman","Kafeinsizleştirilmiş","Kakao, karamel, fındık, kadifemsi tatlılık","4/5 · Dolgun","2/5 · Yumuşak","Orta-koyu"],
+["Etiyopya Sidamo","FC-SO02","FC-LOT-004","FC-QC-004","Etiyopya","Sidama","1.500–2.200 m","Arabica · Yerel heirloom çeşitleri","Yıkanmış / doğal lota göre","Çiçeksi, mandalina, bal, şeftali","3/5 · İpeksi","5/5 · Canlı","Açık-orta"],
+["Guatemala Antigua","FC-SO03","FC-LOT-005","FC-QC-005","Guatemala","Antigua","1.500–1.700 m","Arabica · Bourbon / Caturra / Catuai","Yıkanmış","Sütlü çikolata, karamel, portakal, kavrulmuş fındık","4/5 · Dolgun","3/5 · Dengeli","Orta"],
+["Jamaika Mavi Dagi","FC-SO04","FC-LOT-006","FC-QC-006","Jamaika","Blue Mountains","900–1.700 m","Arabica · Typica","Yıkanmış","Çikolata, fındık, hafif çiçeksi, tatlı krema","3/5 · İpeksi","3/5 · Dengeli","Orta"],
+["Kenya AA","FC-SO05","FC-LOT-007","FC-QC-007","Kenya","AA sınıfı lot · bölge lota göre değişir","1.500–2.100 m","Arabica · SL28 / SL34 / Ruiru 11","Yıkanmış","Siyah frenk üzümü, kırmızı meyve, greyfurt, şekerli tatlılık","3/5 · Orta","5/5 · Belirgin","Açık-orta"],
+["Moka Pot Karisimi","FC-HR10","FC-LOT-008","FC-QC-008","Çoklu menşei harmanı","For Coffee Moka Pot harmanı","Değişken","Arabica harmanı","Harman","Acı kakao, karamel, kavrulmuş fındık, hafif odunsu","5/5 · Yoğun","2/5 · Düşük","Orta-koyu"],
+["Nikaragua Altini","FC-SO06","FC-LOT-009","FC-QC-009","Nikaragua","Bölge lota göre değişir","1.000–1.700 m","Arabica · Caturra / Bourbon","Yıkanmış","Yasemin, narenciye, karamel, fındık","3/5 · Orta","4/5 · Dengeli-canlı","Açık-orta"],
+["Peru Eko Ormani","FC-SO00","FC-LOT-010","FC-QC-010","Peru","Üretici lotuna göre","1.200–2.000 m","Arabica · Typica / Caturra / Bourbon","Yıkanmış","Portakal, ceviz, kakao, yumuşak tatlılık","3/5 · Orta","3/5 · Dengeli","Orta"],
+["Peru Organik Kafeinsiz Kahve","FC-KS14","FC-LOT-011","FC-QC-011","Peru","Üretici lotuna göre","Üretici lotuna göre","Arabica","Kafeinsizleştirilmiş","Kakao, hafif karamel, yumuşak kuruyemiş, temiz bitiş","3/5 · Orta","2/5 · Yumuşak","Orta"],
+["Peru Papagayo 1. Sinif","FC-SO07","FC-LOT-012","FC-QC-012","Peru","Papagayo · tedarikçi lot adı","Üretici lotuna göre","Arabica · lot bilgisine göre","Yıkanmış · lot bilgisine göre","Tatlılık, odunsu, fındık, vanilya","4/5 · Orta-dolgun","3/5 · Dengeli","Orta"],
+["Ozel Espresso Karisimi","FC-HR11","FC-LOT-013","FC-QC-013","Çoklu menşei harmanı","For Coffee espresso harmanı","Değişken","Arabica harmanı","Harman","Çikolata, karamel, hafif fındık, tatlı bitiş","5/5 · Dolgun","2/5 · Dengeli-düşük","Orta-koyu"],
+["Ozel Filtre Karisimi","FC-HR12","FC-LOT-014","FC-QC-014","Çoklu menşei harmanı","For Coffee filtre harmanı","Değişken","Arabica harmanı","Harman","Kırmızı meyve, çikolata, karamel, yumuşak içim","3/5 · Orta","4/5 · Canlı","Açık-orta"],
+["Sumatra Mavisi Batak","FC-SO08","FC-LOT-015","FC-QC-015","Endonezya","Sumatra · Batak","1.000–1.600 m","Arabica · Typica / Catimor","Giling Basah · Islak kabuk","Acı çikolata, toprak, sedir, baharat","5/5 · Çok dolgun","2/5 · Düşük","Orta-koyu"],
+["Uganda Bigusi","FC-SO09","FC-LOT-016","FC-QC-016","Uganda","Bugisu · Mount Elgon","1.200–2.200 m","Arabica · Typica / SL14 / SL28","Yıkanmış","Kakao, bitter çikolata, hafif narenciye, kavrulmuş fındık","4/5 · Dolgun","3/5 · Dengeli","Orta"],
+["Honduras","FC-SO00","FC-LOT-017","FC-QC-017","Honduras","Üretici lotuna göre","1.000–1.700 m","Arabica · Catuai / Bourbon / Caturra","Yıkanmış","Sütlü çikolata, bal, karamel, ceviz","4/5 · Orta-dolgun","3/5 · Dengeli","Orta"],
+["Colombia Huila","FC-SO00","FC-LOT-018","FC-QC-018","Kolombiya","Huila","1.400–2.000 m","Arabica · Caturra / Castillo","Yıkanmış","Çikolata, karamel, kırmızı elma, fındık","4/5 · Orta-dolgun","3/5 · Dengeli","Orta"],
+["Espresso African Gold","FC-SO00","FC-LOT-019","FC-QC-019","Çoklu Afrika menşei","Afrika kökenli kahveler harmanı","Değişken","Arabica harmanı","Harman","Çikolata, karamel, fındık, canlı parlak asidite","4/5 · Orta-dolgun","4/5 · Canlı","Orta"]
+];
+const normalizeName = (v:string) => v.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]+/g," ").trim();
+function getPassportData(p:Product):PassportData {
+  const title=normalizeName(p.title);
+  const row=PASSPORT_ROWS.find(r=>title.includes(normalizeName(r[0])) || normalizeName(r[0]).includes(title));
+  if (!row) return {code:"FC-SO00",lot:"FC-LOT-000",certificate:"FC-QC-000",origin:"Menşei düzenlenmeli",region:"Bölge düzenlenmeli",altitude:"—",variety:"Arabica · kontrol edilmeli",process:"—",tasting:"Tadım notu eklenmeli",body:"—",acidity:"—",roast:"Orta",grind:"Çekirdek · Espresso · Moka Pot · Filtre · French Press"};
+  return {code:row[1],lot:row[2],certificate:row[3],origin:row[4],region:row[5],altitude:row[6],variety:row[7],process:row[8],tasting:row[9],body:row[10],acidity:row[11],roast:row[12],grind:"Çekirdek · Espresso · Moka Pot · Filtre · French Press"};
+}
+
+
 export default function ProductPassportCenter({ products, onLoadProducts, busy = false }: Props) {
   const [search,setSearch] = useState("");
   const [selected,setSelected] = useState("");
