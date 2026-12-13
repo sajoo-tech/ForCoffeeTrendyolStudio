@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, CalendarDays, FileBadge, FileDown, Package, Printer, Search } from "lucide-react";
+import { BadgeCheck, CalendarDays, FileBadge, FileDown, Printer, Search } from "lucide-react";
 
 type Product = { groupId: string; title: string; variants?: any[]; [key: string]: any };
 type Props = { products: Product[]; onLoadProducts: () => void; busy?: boolean };
@@ -462,9 +462,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
      .passportCodeFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.passportCodeFields label{display:grid;gap:6px;font-size:12px;color:#707782}.passportCodeFields input{width:100%;border:1px solid #dfe2e6;border-radius:9px;padding:11px 12px;color:#17191d;background:#fff;font:inherit}@media(max-width:700px){.passportCodeFields{grid-template-columns:1fr}} </style></head><body>${docs}<script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`);
     popup.document.close();
   }
-  return <section className="passportCenter">
-    <div className="passportIntro"><div><small>FOR COFFEE · PRODUCT IDENTITY</small><h2>Ürün Pasaportları</h2><p>Ürün bilgileri sabit kalır. Her kavrumda yalnızca Roast Date güncellenir.</p></div><button onClick={onLoadProducts} disabled={busy}><Package size={16}/>{busy?"Yükleniyor…":"Trendyol ürünlerini getir"}</button></div>
-    <div className="passportLayout">
+  return <section className="passportCenter">\n    <div className="passportLayout">
       <aside className="passportList"><h3>Ürün kataloğu</h3><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Kahve ara…"/></label>{filtered.map(p=><button key={p.groupId} className={(selectedId===p.groupId)?"active":""} onClick={()=>setSelected(p.groupId)}>{shortName(p.title)}</button>)}{!filtered.length&&<p>Ürün bulunamadı.</p>}</aside>
       {product&&profile?<div className="passportEditor">
         <div className="passportEditorHead"><div><small>SEÇİLİ ÜRÜN · {profile.code}</small><h3>{shortName(product.title)}</h3></div><span><BadgeCheck size={15}/> Ürüne özel kodlar atandı</span></div>
