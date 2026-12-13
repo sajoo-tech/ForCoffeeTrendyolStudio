@@ -78,21 +78,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const filtered = useMemo(()=>products.filter(p=>p.title.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))),[products,search]);
   const roastDate = roastDates[selectedId] || "";
   const bestBefore = addOneYear(roastDate);
-  const profile = product ? {
-    origin:pick(product,["origin","country","menşei","ulke","countryOfOrigin"]),
-    region:pick(product,["region","bolge","bölge"]),
-    altitude:pick(product,["altitude","rakim","rakım"]),
-    variety:pick(product,["variety","variete","çeşit","cesit"]),
-    process:pick(product,["process","processingMethod","yontem","yöntem"]),
-    tasting:pick(product,["tastingNotes","flavorNotes","tadimNotlari","tadım notları"]),
-    body:pick(product,["body","govde","gövde"]),
-    acidity:pick(product,["acidity","asidite"]),
-    roast:pick(product,["roastLevel","roast","kavrum"]),
-    lot:pick(product,["lot","batch","lotNumber"]),
-    certificate:pick(product,["certificate","certificateNumber","sertifika"]),
-    grind:pick(product,["grindOptions","grind","ogutum","öğütüm"]),
-    weight:pick(product,["weight","gramaj","netWeight"]) || "Ürün varyantından seçilir",
-  } : null;
+  const profile = product ? getPassportData(product) : null;
   function updateDate(value:string) {
     if (!selectedId) return;
     setRoastDates(s=>({...s,[selectedId]:value}));
@@ -105,25 +91,20 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     const docs=list.map(p=>{
       const date=roastDates[p.groupId]||"";
       const expiry=addOneYear(date);
-      const rows=[
-        ["Ülke",pick(p,["origin","country","menşei","ulke","countryOfOrigin"])],
-        ["Bölge",pick(p,["region","bolge","bölge"])],
-        ["Rakım",pick(p,["altitude","rakim","rakım"])],
-        ["Çeşit",pick(p,["variety","variete","çeşit","cesit"])],
-        ["Yöntem",pick(p,["process","processingMethod","yontem","yöntem"])]
-      ];
-      const flavor=pick(p,["tastingNotes","flavorNotes","tadimNotlari","tadım notları"]);
-      const ratings=[["GÖVDE",pick(p,["body","govde","gövde"])],["ASİDİTE",pick(p,["acidity","asidite"])],["KAVRUM",pick(p,["roastLevel","roast","kavrum"])]];
-      const grind=pick(p,["grindOptions","grind","ogutum","öğütüm"]);
-      const lot=pick(p,["lot","batch","lotNumber"]);
-      const cert=pick(p,["certificate","certificateNumber","sertifika"]);
+      const data=getPassportData(p);
+      const rows=[["Ülke",data.origin],["Bölge",data.region],["Rakım",data.altitude],["Çeşit",data.variety],["Yöntem",data.process]];
+      const flavor=data.tasting;
+      const ratings=[["GÖVDE",data.body],["ASİDİTE",data.acidity],["KAVRUM",data.roast]];
+      const grind=data.grind;
+      const lot=data.lot;
+      const cert=data.certificate;
       return `<article class="passport">
         <header><div class="brand"><div class="mark">FC</div><div><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div></div><div class="seal">✦<small>FOR COFFEE<br/>QUALITY</small></div></header>
         <h1>${safe(p.title)}</h1><div class="subtitle">SPECIALTY COFFEE · GRADE ONE QUALITY</div>
         <div class="two"><section class="taste"><h2>TAT PROFİLİ</h2><div class="tasteBody">${safe(flavor||"Tadım notu eklenmemiş")}</div></section><section class="origin"><h2>MENŞEİ BİLGİLERİ</h2>${rows.map(([k,v])=>`<p><b>${k}</b><span>:</span><strong>${safe(v||"Bilgi eklenmemiş")}</strong></p>`).join("")}</section></div>
         <section class="ratings">${ratings.map(([k,v])=>`<div><b>${k}</b><strong>${safe(v||"—")}</strong></div>`).join("")}</section>
         <section class="grind"><h2>ÖĞÜTÜLME SEÇİMİ</h2><p>${safe(grind||"Çekirdek / Espresso / Moka Pot / Filtre / French Press")}</p></section>
-        <div class="dates"><section><small>ROAST DATE</small><b>${safe(date?fmt(date):"TARİH SEÇİLMEDİ")}</b><small>BEST BEFORE · T.E.T.T.</small><b>${safe(expiry?fmt(expiry):"ROAST DATE + 1 YIL")}</b></section><section><small>LOT / BATCH</small><b>${safe(lot||"—")}</b><small>CERTIFICATE</small><b>${safe(cert||"—")}</b></section></div>
+        <div class="dates"><section><small>ROAST DATE</small><b>${safe(date?fmt(date):"TARİH SEÇİLMEDİ")}</b><small>BEST BEFORE · T.E.T.T.</small><b>${safe(expiry?fmt(expiry):"ROAST DATE + 1 YIL")}</b></section><section><small>LOT / BATCH</small><b>${safe(lot||"—")}</b><small>FOR COFFEE QC · PASSPORT ID</small><b>${safe(cert||"—")}</b></section></div>
         <section class="storage"><h2>SAKLAMA KOŞULLARI VE ÜRÜN KALİTESİ</h2><p>Serin, kuru ve güneş ışığından uzak bir ortamda saklayınız. Nem, sıcak ve hava temasından koruyunuz; buzdolabında saklamayınız. Kullanım sonrası ambalajı sıkıca kapatınız.</p></section>
         <footer>www.forcoffeetr.com　 |　 @forcoffeetr　 |　 GRADE ONE QUALITY</footer>
       </article>`;
@@ -144,13 +125,13 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     <div className="passportLayout">
       <aside className="passportList"><h3>Ürün kataloğu</h3><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Kahve ara…"/></label>{filtered.map(p=><button key={p.groupId} className={(selectedId===p.groupId)?"active":""} onClick={()=>setSelected(p.groupId)}>{p.title}<small>{p.variants?.length||0} varyant</small></button>)}{!filtered.length&&<p>Ürün bulunamadı.</p>}</aside>
       {product&&profile?<div className="passportEditor">
-        <div className="passportEditorHead"><div><small>SEÇİLİ ÜRÜN</small><h3>{product.title}</h3></div><span><BadgeCheck size={15}/> Ürün bilgileri sabit</span></div>
+        <div className="passportEditorHead"><div><small>SEÇİLİ ÜRÜN · {profile.code}</small><h3>{product.title}</h3></div><span><BadgeCheck size={15}/> Ürüne özel kodlar atandı</span></div>
         <div className="roastControl"><label><CalendarDays size={17}/> Roast Date <input type="date" value={roastDate} onChange={e=>updateDate(e.target.value)}/></label><div><small>BEST BEFORE · T.E.T.T.</small><b>{bestBefore?fmt(bestBefore):"Roast Date seçildiğinde hesaplanır"}</b><span>Roast Date + 1 takvim yılı</span></div></div>
-        <div className="passportPreview"><div className="passportLogo"><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div><div className="passportBadge">✦<small>QUALITY<br/>CERTIFICATE</small></div><h2>{product.title}</h2><p className="passportSub">SPECIALTY COFFEE · GRADE ONE QUALITY</p>
+        <div className="passportPreview"><div className="passportLogo"><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div><div className="passportBadge">✦<small>INTERNAL QC<br/>PASSPORT</small></div><h2>{product.title}</h2><p className="passportSub">SPECIALTY COFFEE · GRADE ONE QUALITY</p>
           <div className="passportInfo"><section><h4>TAT PROFİLİ</h4><p>{profile.tasting||"Tadım bilgisi eklenmemiş"}</p></section><section><h4>MENŞEİ BİLGİLERİ</h4>{[["Ülke",profile.origin],["Bölge",profile.region],["Rakım",profile.altitude],["Çeşit",profile.variety],["Yöntem",profile.process]].map(([k,v])=><p key={k}><b>{k}</b><span>:</span>{v||"—"}</p>)}</section></div>
           <div className="passportRatings">{[["GÖVDE",profile.body],["ASİDİTE",profile.acidity],["KAVRUM",profile.roast]].map(([k,v])=><div key={k}><b>{k}</b><strong>{v||"—"}</strong></div>)}</div>
           <div className="passportGrind"><b>ÖĞÜTÜLME SEÇİMİ</b><span>{profile.grind||"Çekirdek · Espresso · Moka Pot · Filtre · French Press"}</span></div>
-          <div className="passportDates"><div><small>ROAST DATE</small><b>{roastDate?fmt(roastDate):"—"}</b><small>BEST BEFORE</small><b>{bestBefore?fmt(bestBefore):"—"}</b></div><div><small>LOT / BATCH</small><b>{profile.lot||"—"}</b><small>CERTIFICATE</small><b>{profile.certificate||"—"}</b></div></div>
+          <div className="passportDates"><div><small>ROAST DATE</small><b>{roastDate?fmt(roastDate):"—"}</b><small>BEST BEFORE</small><b>{bestBefore?fmt(bestBefore):"—"}</b></div><div><small>LOT / BATCH</small><b>{profile.lot||"—"}</b><small>FOR COFFEE QC · PASSPORT ID</small><b>{profile.certificate||"—"}</b></div></div>
           <div className="passportStorage"><b>SAKLAMA KOŞULLARI VE ÜRÜN KALİTESİ</b><p>Serin, kuru ve güneş ışığından uzak bir ortamda saklayınız. Nem, sıcak ve hava temasından koruyunuz; buzdolabında saklamayınız. Kullanım sonrası ambalajı sıkıca kapatınız.</p></div>
           <footer>www.forcoffeetr.com　 |　 @forcoffeetr　 |　 GRADE ONE QUALITY</footer>
         </div>
