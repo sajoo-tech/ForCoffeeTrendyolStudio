@@ -364,6 +364,7 @@ function getPassportData(p:Product):PassportData {
 export default function ProductPassportCenter({ products, onLoadProducts, busy = false }: Props) {
   const [search,setSearch] = useState("");
   const [selected,setSelected] = useState("");
+  const [showFullStudio,setShowFullStudio] = useState(false);
   const [roastDates,setRoastDates] = useState<Record<string,string>>({});\n  const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
   const product = products.find(p=>p.groupId===selected) || products[0];
   const selectedId = product?.groupId || "";
@@ -476,6 +477,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
           <footer>www.forcoffeetr.com　 |　 @forcoffeetr　 |　 GRADE ONE QUALITY</footer>
         </div>
         <div className="passportActions"><button onClick={()=>printPassports(false)}><Printer size={16}/> PDF / Yazdır</button><button onClick={()=>product&&downloadPassportPng(product)}><FileDown size={16}/> PNG · 600 DPI indir</button><button onClick={()=>printPassports(true)} disabled={!products.length}>Tüm ürün pasaportlarını yazdır</button></div>
+        <div className="fullStudioLaunch"><div><b>Gelişmiş Etiket Tasarım Stüdyosu</b><small>Katmanlar, sürükle-bırak, görsel kütüphanesi, şablonlar ve çok sayfalı A4 baskı.</small></div><button onClick={()=>setShowFullStudio(v=>!v)}>{showFullStudio?"Stüdyoyu kapat":"Stüdyoyu bu panelde aç"}</button><a href="https://bean-to-label.lovable.app/" target="_blank" rel="noreferrer">Ayrı pencerede aç ↗</a></div>
+        {showFullStudio&&<div className="fullStudioFrame"><iframe title="For Coffee gelişmiş etiket tasarım stüdyosu" src="https://bean-to-label.lovable.app/" allow="clipboard-read; clipboard-write; fullscreen" loading="lazy"/><p>Gömülü ekran açılmazsa <a href="https://bean-to-label.lovable.app/" target="_blank" rel="noreferrer">gelişmiş stüdyoyu ayrı pencerede açın.</a></p></div>}
       </div>:<div className="passportEmpty">Ürün pasaportunu görüntülemek için ürün kataloğunu yükleyin.</div>}
     </div>
   </section>;
