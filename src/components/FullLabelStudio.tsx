@@ -111,6 +111,11 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const printPages = sheetPages(s.state).pages;
   const currentPage = Math.min(pageIndex, Math.max(0, printPages.length - 1));
   const printable = printPages.length > 0;
+  const printSlugs = P.mode === "batch" ? P.batch : P.mode === "each" ? P.slots.filter(Boolean) : [P.main];
+  const missingRoastProducts = [...new Set(printSlugs)]
+    .map((slug) => s.state.products[slug])
+    .filter((item): item is ProductState => !!item && (!item.roast || !item.tett))
+    .map((item) => item.info.name);
 
   return (
     <div className="min-h-screen bg-background">
@@ -430,12 +435,13 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                   ))}
                 </details>
               )}
+              {missingRoastProducts.length > 0 && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">Baskıdan önce kavurma tarihi seçin: {missingRoastProducts.join(", ")}. Ürünü soldan seçip “Ürün & Şablon” bölümünden tarihi girin. T.E.T.T. otomatik hesaplanır.</div>}
               {lowResWarnings(s.state, s.mediaUrls).map((x) => <p key={x} className="text-xs text-destructive">Düşük çözünürlük: {x}</p>)}
               <div className="grid grid-cols-2 gap-2">
-                <Button className="h-auto whitespace-normal" disabled={busy || !printable} onClick={() => run(async () => { if (P.mode === "batch") setPreparedPdf(await createPdf(s.state, s.mediaUrls)); else await exportPdf(s.state, s.mediaUrls); })}><FileDown />{busy ? "Hazırlanıyor…" : P.mode === "batch" ? "PDF hazırla" : "PDF"}</Button>
-                <Button variant="outline" disabled={busy || !printable} onClick={() => run(() => printSheet(s.state, s.mediaUrls))}><Printer />Yazdır</Button>
-                {P.mode !== "batch" && <Button variant="outline" disabled={busy || !printable} onClick={() => run(() => exportSheetPng(s.state, s.mediaUrls))}><ImageDown />A4 PNG</Button>}
-                <Button className="h-auto whitespace-normal" variant="outline" disabled={busy || !product || !sheet.layout.cells.length} onClick={() => product && run(() => exportSinglePng(s.state, product, s.mediaUrls))}><Flag />Tek etiket PNG</Button>
+                <Button className="h-auto whitespace-normal" disabled={busy || !printable || missingRoastProducts.length > 0} onClick={() => run(async () => { if (P.mode === "batch") setPreparedPdf(await createPdf(s.state, s.mediaUrls)); else await exportPdf(s.state, s.mediaUrls); })}><FileDown />{busy ? "Hazırlanıyor…" : P.mode === "batch" ? "PDF hazırla" : "PDF"}</Button>
+                <Button variant="outline" disabled={busy || !printable || missingRoastProducts.length > 0} onClick={() => run(() => printSheet(s.state, s.mediaUrls))}><Printer />Yazdır</Button>
+                {P.mode !== "batch" && <Button variant="outline" disabled={busy || !printable || missingRoastProducts.length > 0} onClick={() => run(() => exportSheetPng(s.state, s.mediaUrls))}><ImageDown />A4 PNG</Button>}
+                <Button className="h-auto whitespace-normal" variant="outline" disabled={busy || !product || !sheet.layout.cells.length || !product.roast || !product.tett} onClick={() => product && run(() => exportSinglePng(s.state, product, s.mediaUrls))}><Flag />Tek etiket PNG</Button>
                 {P.mode === "batch" && preparedPdf && <Button className="col-span-2" onClick={() => void deliverPdf(preparedPdf).catch((e: unknown) => toast.error(e instanceof Error ? e.message : String(e)))}><FileDown />PDF indir · {printPages.length} sayfa</Button>}
               </div>
               <p className="text-xs text-muted-foreground">Yazdırırken ölçeği %100 (gerçek boyut) seçin.</p>
