@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useStudio } from "../label-studio/store";
+import { frontLabelDesign } from "../label-studio/lib/design";
 
 const MATCHERS: Array<{ slug: string; terms: string[]; label: string }> = [
   { slug: "nicaragua-gold", terms: ["nicaragua", "nikaragua"], label: "Nicaragua Gold" },
@@ -19,7 +20,7 @@ function normalize(value: string) {
 }
 
 export default function LabelTemplateBatchImport() {
-  const { addFiles, updateProduct } = useStudio();
+  const { addFiles, updateProduct, state, saveAsTemplate } = useStudio();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -34,10 +35,13 @@ export default function LabelTemplateBatchImport() {
         const filename = normalize(media.name);
         const match = MATCHERS.find((item) => item.terms.some((term) => filename.includes(normalize(term))));
         if (!match) { unmatched.push(media.name); continue; }
-        updateProduct(match.slug, { frontOverride: `media:${media.id}` });
+        const current = state.products[match.slug];
+        const backupName = match.label + " — Arka Etiket Yedeği";
+        if (current && !state.templates.some((template) => template.name === backupName)) saveAsTemplate(backupName, current.design);
+        updateProduct(match.slug, { frontOverride: `media:${media.id}`, design: frontLabelDesign(), templateId: "tpl-front" });
         assigned += 1;
       }
-      if (assigned) toast.success(`${assigned} ürün etiketi içe aktarıldı ve ürünleriyle eşleştirildi.`);
+      if (assigned) toast.success(`${assigned} ön etiket ürünüyle eşleştirildi. Önceki tasarımlar yedek şablon olarak korundu.`);
       if (unmatched.length) toast.warning(`Eşleşmeyen dosyalar medya kütüphanesine eklendi: ${unmatched.join(", ")}`);
       if (!assigned) toast.info("Dosyalar medya kütüphanesine eklendi. Eşleşme için dosya adlarında ürün adı bulunmalı.");
     } catch (error) {
