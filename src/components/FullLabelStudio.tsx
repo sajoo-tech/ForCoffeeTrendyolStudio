@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Undo2, Redo2, Plus, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save } from "lucide-react";
+import { Undo2, Redo2, Plus, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video } from "lucide-react";
 import { useProducts, useStudio } from "../label-studio/store";
 import { LabelCanvas, SheetPreview } from "../label-studio/components/LabelCanvas";
 import { BatchSelection } from "../label-studio/components/BatchSelection";
@@ -65,12 +65,17 @@ function Num({ label, value, onChange, step = 1 }: { label: string; value: numbe
 export default function FullLabelStudio({ initialTab = "design" }: { initialTab?: "design" | "print" }) {
   const s = useStudio();
   const products = useProducts();
-  const [tab, setTab] = useState<"design" | "product" | "media" | "print">(initialTab);
+  const [tab, setTab] = useState<"design" | "product" | "media" | "print" | "video">(initialTab);
   const [sel, setSel] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
   const [preparedPdf, setPreparedPdf] = useState<Blob | null>(null);
+  const [videoContentId, setVideoContentId] = useState("");
+  const [videoTitle, setVideoTitle] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoDescription, setVideoDescription] = useState("");
+  const [videoBusy, setVideoBusy] = useState(false);
   useEffect(() => { setPreparedPdf(null); }, [s.state, s.mediaUrls]);
   const [w, setW] = useState(380);
   useEffect(() => {
@@ -106,6 +111,23 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const missing = missingImages(design, product, s.mediaUrls);
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn(); } catch (e) { toast.error(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const filtered = products.filter((p) => p.info.name.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")));
+  const submitVideo = async () => {
+    const contentId = Number(videoContentId.trim());
+    const title = videoTitle.trim() || product?.info.name || "";
+    const url = videoUrl.trim();
+    if (!Number.isSafeInteger(contentId) || contentId <= 0) { toast.error("Geçerli Trendyol ürün Content ID girin."); return; }
+    if (title.length < 3 || title.length > 50) { toast.error("Video başlığı 3–50 karakter olmalı."); return; }
+    if (!/^https?:\/\//i.test(url)) { toast.error("Geçerli video bağlantısı girin."); return; }
+    if (!confirm("Bu video Trendyol ürününe gönderilecek. Content ID ve video bağlantısını doğruladın mı?")) return;
+    setVideoBusy(true);
+    try {
+      const response = await fetch("/api/trendyol/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contentId, title, videoUrl: url, description: videoDescription.trim() }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Video gönderilemedi.");
+      toast.success("Ürün videosu Trendyol sistemine gönderildi."); setVideoUrl(""); setVideoDescription("");
+    } catch (error) { toast.error(error instanceof Error ? error.message : String(error)); }
+    finally { setVideoBusy(false); }
+  };
   const P = s.state.print;
   const sheet = sheetSlots(s.state);
   const printPages = sheetPages(s.state).pages;
@@ -124,7 +146,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
         <div className="leading-tight"><div className="font-display text-lg font-bold tracking-wide">FOR COFFEE</div><div className="text-[10px] tracking-[0.25em] text-sidebar-primary">ETİKET STÜDYOSU</div></div>
         <nav className="ml-auto flex flex-wrap gap-1">
           
-          {([["design", "Tasarım"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"]] as const).map(([k, l]) => (
+          {([["design", "Tasarım"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"], ["video", "Ürün Videosu"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
           ))}
         </nav>
@@ -158,7 +180,14 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
             <button className={btn} disabled={!s.canRedo} onClick={s.redo}><Redo2 className="h-4 w-4" />İleri</button>
             <span className="text-sm font-semibold">{t.kind === "product" ? product?.info.name : `Şablon: ${s.state.templates.find((x) => x.id === t.id)?.name}`}</span>
           </div>
-          {tab === "print" ? (
+          {tab === "video" ? (
+            <div className={card + " w-full max-w-2xl space-y-3"}>
+              <div className="flex items-center gap-2"><Video className="h-5 w-5 text-primary" /><h2 className="font-display text-lg font-semibold">Trendyol ürün videosu</h2></div>
+              <p className="text-sm text-muted-foreground">Video bağlantısını seçili Trendyol ürününe gönder. Bu işlem kayıtlı etiket tasarımlarını değiştirmez.</p>
+              <div className="rounded-md border border-border p-3 text-sm"><b>Seçili etiket ürünü:</b> {product?.info.name ?? "Ürün seçilmedi"}</div>
+              <p className="text-xs text-muted-foreground">Trendyol Content ID gereklidir; barkod veya dahili etiket kodu değildir.</p>
+            </div>
+          ) : tab === "print" ? (
             <div className="w-full max-w-2xl">
               {printable ? <div className="relative">
                 <SheetPreview w={sheet.layout.pageW} h={sheet.layout.pageH} draw={(c) => renderSheet(c, sheet.layout, printPages[currentPage] ?? [], s.mediaUrls, 4, { guides: P.guides, cropMarks: P.cropMarks, placeholders: P.mode !== "batch" })} />
@@ -375,6 +404,17 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
             </>
           )}
 
+          {tab === "video" && (
+            <div className={card + " space-y-3"}>
+              <h3 className="font-display font-semibold">Ürün videosunu Trendyol sistemine gönder</h3>
+              <label className={lbl}>Trendyol Content ID<input className={inp} inputMode="numeric" value={videoContentId} onChange={(e) => setVideoContentId(e.target.value.replace(/[^0-9]/g, ""))} placeholder="Ürün Content ID" /></label>
+              <label className={lbl}>Video başlığı<input className={inp} maxLength={50} value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} placeholder={product?.info.name || "Ürün video başlığı"} /></label>
+              <label className={lbl}>Video URL<input className={inp} type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></label>
+              <label className={lbl}>Açıklama · isteğe bağlı<textarea className={inp} rows={3} maxLength={500} value={videoDescription} onChange={(e) => setVideoDescription(e.target.value)} placeholder="Ürün video açıklaması" /></label>
+              <button className={gold} disabled={videoBusy || !videoContentId || !videoUrl.trim()} onClick={submitVideo}>{videoBusy ? "Gönderiliyor…" : "Videoyu gönder"}</button>
+              <p className="text-xs text-muted-foreground">Gönderim öncesi açık onay istenir. API 3–50 karakter başlık ve erişilebilir video URL bekler.</p>
+            </div>
+          )}
           {tab === "media" && (
             <div className={`${card} space-y-3`}>
               <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-primary/60 p-5 text-center text-sm" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void s.addFiles(e.dataTransfer.files); }}>
