@@ -96,7 +96,11 @@ export function mergeSaved(saved: unknown): StudioState {
   const products = { ...base.products };
   for (const [slug, p] of Object.entries(s.products ?? {})) {
     const def = products[slug];
-    products[slug] = def ? { ...def, ...p, info: { ...def.info, ...p.info } } : p;
+    if (def) {
+      const merged = { ...def, ...p, info: { ...def.info, ...p.info } };
+      // Keep the operator-selected roast date, but always migrate legacy T.E.T.T. to roast + 12 months.
+      products[slug] = { ...merged, shelfLifeMonths: 12, tettManual: false, tett: addMonths(merged.roast, 12) };
+    } else products[slug] = p;
   }
   const order = [...(s.order ?? []).filter((k) => products[k]), ...base.order.filter((k) => !(s.order ?? []).includes(k))];
   const userTemplates = (s.templates ?? []).filter((t) => !t.builtIn);
