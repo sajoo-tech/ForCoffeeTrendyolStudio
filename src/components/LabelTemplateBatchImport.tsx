@@ -6,13 +6,25 @@ import JSZip from "jszip";
 import { useStudio } from "../label-studio/store";
 
 const MATCHERS: Array<{ slug: string; terms: string[]; label: string }> = [
-  { slug: "nicaragua-gold", terms: ["nicaragua", "nikaragua"], label: "Nicaragua Gold" },
-  { slug: "uganda-bigusi", terms: ["uganda", "bigusi"], label: "Uganda Bigusi" },
-  { slug: "sumatra-blue-batak", terms: ["sumatra", "batak"], label: "Sumatra Blue Batak" },
-  { slug: "special-filter-blend", terms: ["filtreblend", "filterblend", "specialfilter", "special-filter"], label: "Special Filter Blend" },
-  { slug: "moka-pot-blend", terms: ["mokapot", "moka-pot"], label: "Moka Pot Blend" },
   { slug: "colombia-supremo", terms: ["colombia", "kolombiya"], label: "Colombia Supremo" },
-  { slug: "peru-papagayo-grade-1", terms: ["peru", "papagayo"], label: "Peru Papagayo" },
+  { slug: "costa-rica-tarrazu", terms: ["costa-rica", "costarica", "tarrazu"], label: "Costa Rica Tarrazú" },
+  { slug: "decaf-kafeinsiz-turk-kahvesi", terms: ["turkdecaf", "kafeinsizturk", "turkkahvesi"], label: "Decaf Kafeinsiz Türk Kahvesi" },
+  { slug: "ethiopian-sidamo", terms: ["ethiopia", "ethiopian", "sidamo", "etiyopya"], label: "Ethiopian Sidamo" },
+  { slug: "guatemala-antigua", terms: ["guatemala", "antigua"], label: "Guatemala Antigua" },
+  { slug: "jamaica-blue-mountain", terms: ["jamaica", "bluemountain"], label: "Jamaica Blue Mountain" },
+  { slug: "kenya-aa", terms: ["kenya", "kenyaa"], label: "Kenya AA" },
+  { slug: "moka-pot-blend", terms: ["mokapot", "moka-pot"], label: "Moka Pot Blend" },
+  { slug: "nicaragua-gold", terms: ["nicaragua", "nikaragua"], label: "Nicaragua Gold" },
+  { slug: "peru-ecoforest", terms: ["ecoforest", "perueco"], label: "Peru Ecoforest" },
+  { slug: "peru-organic-decaf", terms: ["perudecaf", "peruorganic", "organicdecaf"], label: "Peru Organic Decaf" },
+  { slug: "peru-papagayo-grade-1", terms: ["papagayo", "perupapagayo"], label: "Peru Papagayo Grade 1" },
+  { slug: "special-espresso-blend", terms: ["specialespresso", "espresso-blend"], label: "Special Espresso Blend" },
+  { slug: "special-filter-blend", terms: ["specialfilter", "filterblend"], label: "Special Filter Blend" },
+  { slug: "sumatra-blue-batak", terms: ["sumatra", "batak"], label: "Sumatra Blue Batak" },
+  { slug: "uganda-bigusi", terms: ["uganda", "bigusi"], label: "Uganda Bigusi" },
+  { slug: "honduras", terms: ["honduras"], label: "Honduras" },
+  { slug: "kolombiya-huila", terms: ["kolombiyahuila", "huila"], label: "Kolombiya Huila" },
+  { slug: "espresso-african-gold", terms: ["africangold", "espressoafrican"], label: "Espresso African Gold" },
 ];
 
 function normalize(value: string) {
@@ -67,9 +79,9 @@ export default function LabelTemplateBatchImport() {
   return (
     <section className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
       <div className="text-sm font-semibold">Hazır ürün etiketlerini içe aktar</div>
-      <p className="text-xs text-muted-foreground">Yedi etiketi tek ZIP dosyasıyla veya ayrı görseller halinde seçin. Dosya adlarına göre ürünlerle otomatik eşleştirilir; yalnızca ön pasaport görseli güncellenir. Mevcut arka pasaport tasarımı ve katmanları korunur; görseller medya kütüphanesine kaydedilip bulutla senkronize edilir.</p>
+      <p className="text-xs text-muted-foreground">Tüm ürün pasaportlarını tek ZIP dosyasıyla veya ayrı görseller halinde seçin. Dosya adlarına göre ürünlerle otomatik eşleştirilir; yalnızca ön pasaport görseli güncellenir. Mevcut arka pasaport tasarımı ve katmanları korunur; görseller medya kütüphanesine kaydedilip bulutla senkronize edilir.</p>
       <button type="button" className="w-full rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? "Etiketler aktarılıyor…" : "7 etiket ZIP dosyasını veya görselleri seç"}
+        {busy ? "Etiketler aktarılıyor…" : "Tüm ürünlerin ZIP dosyasını veya görselleri seç"}
       </button>
       <input ref={input} type="file" accept=".zip,image/png,image/jpeg,image/webp,image/svg+xml" multiple className="hidden" onChange={(event) => void importTemplates(event.target.files)} />
       <div className="grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
