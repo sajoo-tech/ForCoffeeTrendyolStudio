@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, CalendarDays, FileBadge, Package, Printer, Search } from "lucide-react";
+import { BadgeCheck, CalendarDays, FileBadge, FileDown, Package, Printer, Search } from "lucide-react";
 
 type Product = { groupId: string; title: string; variants?: any[]; [key: string]: any };
 type Props = { products: Product[]; onLoadProducts: () => void; busy?: boolean };
@@ -120,6 +120,44 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     if (!selectedId) return;
     setRoastDates(s=>({...s,[selectedId]:value}));
   }
+
+  function downloadPassportPng(p:Product) {
+    const data=getPassportData(p);
+    const lot=passportCodes[p.groupId]?.lot ?? data.lot;
+    const cert=passportCodes[p.groupId]?.certificate ?? data.certificate;
+    const date=roastDates[p.groupId]||"";
+    const expiry=addOneYear(date);
+    const w=2126,h=3307,canvas=document.createElement("canvas");
+    canvas.width=w; canvas.height=h;
+    const ctx=canvas.getContext("2d");
+    if(!ctx) return;
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+    const gold="#b49a62",navy="#182b3c",ink="#17191d",muted="#6d737b";
+    const box=(x:number,y:number,bw:number,bh:number,title:string)=>{ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.strokeRect(x,y,bw,bh);ctx.fillStyle=navy;ctx.fillRect(x,y,bw,82);ctx.fillStyle="#fff";ctx.font="bold 42px Arial";ctx.textAlign="center";ctx.fillText(title,x+bw/2,y+56);};
+    const txt=(s:string,x:number,y:number,size=38,bold=false,color=ink,align:CanvasTextAlign="left")=>{ctx.fillStyle=color;ctx.font=(bold?"700 ":"400 ")+size+"px Arial";ctx.textAlign=align;ctx.fillText(s,x,y);};
+    const wrap=(s:string,x:number,y:number,max:number,size=36,line=48)=>{ctx.font="400 "+size+"px Arial";let row="",yy=y;s.split(/\\s+/).forEach(word=>{const next=row?row+" "+word:word;if(ctx.measureText(next).width>max&&row){txt(row,x,yy,size,false);row=word;yy+=line;}else row=next;});if(row)txt(row,x,yy,size,false);return yy+line;};
+    ctx.strokeStyle=ink;ctx.lineWidth=8;ctx.strokeRect(55,55,w-110,h-110);
+    txt("FOR COFFEE",130,190,92,true);txt("COFFEE ROASTING ACADEMY",135,250,31,true,gold);
+    ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.arc(1880,175,90,0,Math.PI*2);ctx.stroke();txt("FC",1880,195,62,true,gold,"center");txt("QUALITY",1880,235,20,true,gold,"center");
+    txt(shortName(p.title).toLocaleUpperCase("tr-TR"),w/2,430,86,true,ink,"center");
+    txt("SPECIALTY COFFEE  ·  GRADE ONE QUALITY  ·  "+data.code,w/2,500,28,true,gold,"center");
+    box(105,590,850,690,"TAT PROFİLİ");box(1000,590,1020,690,"MENŞEİ BİLGİLERİ");
+    const flavors=splitFlavorNotes(data.tasting);
+    flavors.slice(0,4).forEach((v,i)=>{const xx=300+(i%2)*420,yy=790+Math.floor(i/2)*210;ctx.fillStyle="#f5f2eb";ctx.beginPath();ctx.arc(xx,yy-25,48,0,Math.PI*2);ctx.fill();txt(v,xx,yy+60,32,true,ink,"center");});
+    [["Ülke",data.origin],["Bölge",data.region],["Rakım",data.altitude],["Çeşit",data.variety],["Yöntem",data.process]].forEach(([k,v],i)=>{const yy=735+i*100;txt(k,1050,yy,34,true);txt(":",1245,yy,34,true,gold);wrap(v,1290,yy,650,32,42);ctx.strokeStyle="#d9dce0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1030,yy+35);ctx.lineTo(1985,yy+35);ctx.stroke();});
+    box(105,1340,1915,330,"TAT DENGESİ");
+    [["GÖVDE",data.body],["ASİDİTE",data.acidity],["KAVRUM",data.roast]].forEach(([k,v],i)=>{const xx=420+i*640;txt(k,xx,1450,38,true,ink,"center");const n=Number(String(v).match(/[1-5]/)?.[0]||3);for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(xx-110+j*55,1535,18,0,Math.PI*2);ctx.fillStyle=j<n?gold:"#fff";ctx.fill();ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.stroke();}txt(v,xx,1615,28,false,muted,"center");});
+    box(105,1730,1915,300,"ÖĞÜTÜLME SEÇİMİ");
+    txt("ÇEKİRDEK     ·     ESPRESSO     ·     MOKA POT     ·     FİLTRE     ·     FRENCH PRESS",w/2,1910,34,true,ink,"center");
+    box(105,2090,930,420,"ROAST DATE / BEST BEFORE");
+    txt(date?fmt(date):"Tarih girilmedi",160,2290,48,true);txt("BEST BEFORE",160,2390,30,true,gold);txt(expiry?fmt(expiry):"—",160,2470,42,true);
+    box(1090,2090,930,420,"LOT / BATCH & CERTIFICATE");
+    txt("LOT / BATCH",1150,2290,30,true,gold);txt(lot||"—",1150,2360,42,true);txt("CERTIFICATE NO.",1150,2440,30,true,gold);txt(cert||"—",1150,2505,42,true);
+    box(105,2580,1915,430,"SAKLAMA KOŞULLARI");
+    wrap("Serin, kuru ve güneş ışığından uzak bir ortamda saklayınız. Nem, sıcak ve hava temasından koruyunuz; buzdolabında saklamayınız. Kullanım sonrası ambalajı sıkıca kapatınız.",160,2730,1800,34,50);
+    txt("www.forcoffeetr.com   |   @forcoffeetr   |   GRADE ONE QUALITY",w/2,2960,32,true,gold,"center");
+    canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="for-coffee-"+normalizeName(shortName(p.title)).replace(/ /g,"-")+"-passport-600dpi.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},"image/png");
+  }
   function printPassports(all=false) {
     const list = all ? products : product ? [product] : [];
     if (!list.length) return;
@@ -173,7 +211,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
           <div className="passportStorage"><b>SAKLAMA KOŞULLARI VE ÜRÜN KALİTESİ</b><p>Serin, kuru ve güneş ışığından uzak bir ortamda saklayınız. Nem, sıcak ve hava temasından koruyunuz; buzdolabında saklamayınız. Kullanım sonrası ambalajı sıkıca kapatınız.</p></div>
           <footer>www.forcoffeetr.com　 |　 @forcoffeetr　 |　 GRADE ONE QUALITY</footer>
         </div>
-        <div className="passportActions"><button onClick={()=>printPassports(false)} disabled={!roastDate}><Printer size={16}/> Bu pasaportu yazdır</button><button onClick={()=>printPassports(true)} disabled={!products.length}>Tüm ürün pasaportlarını yazdır</button></div>
+        <div className="passportActions"><button onClick={()=>printPassports(false)}><Printer size={16}/> PDF / Yazdır</button><button onClick={()=>product&&downloadPassportPng(product)}><FileDown size={16}/> PNG · 600 DPI indir</button><button onClick={()=>printPassports(true)} disabled={!products.length}>Tüm ürün pasaportlarını yazdır</button></div>
       </div>:<div className="passportEmpty">Ürün pasaportunu görüntülemek için ürün kataloğunu yükleyin.</div>}
     </div>
   </section>;
