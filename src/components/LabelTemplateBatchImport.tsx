@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import JSZip from "jszip";
 import { useStudio } from "../label-studio/store";
 import { frontLabelDesign } from "../label-studio/lib/design";
 
@@ -28,7 +29,21 @@ export default function LabelTemplateBatchImport() {
     if (!files?.length) return;
     setBusy(true);
     try {
-      const imported = await addFiles(Array.from(files));
+      let selectedFiles: File[] = Array.from(files);
+      const zipFiles = selectedFiles.filter((file) => file.name.toLowerCase().endsWith(".zip"));
+      if (zipFiles.length) {
+        const expanded: File[] = [];
+        for (const zipFile of zipFiles) {
+          const archive = await JSZip.loadAsync(zipFile);
+          for (const entry of Object.values(archive.files)) {
+            if (entry.dir || !/\\.(png|jpe?g|webp|svg)$/i.test(entry.name)) continue;
+            const blob = await entry.async("blob");
+            expanded.push(new File([blob], entry.name.split("/").pop() || "etiket.webp", { type: blob.type || "image/webp" }));
+          }
+        }
+        selectedFiles = [...selectedFiles.filter((file) => !zipFiles.includes(file)), ...expanded];
+      }
+      const imported = await addFiles(selectedFiles);
       let assigned = 0;
       const unmatched: string[] = [];
       for (const media of imported) {
@@ -55,11 +70,11 @@ export default function LabelTemplateBatchImport() {
   return (
     <section className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
       <div className="text-sm font-semibold">Hazır ürün etiketlerini içe aktar</div>
-      <p className="text-xs text-muted-foreground">7 etiketi aynı anda seçebilirsiniz. Dosya adında ürün adı bulunursa doğru ürünle otomatik eşleşir; görseller medya kütüphanesine kaydedilir ve senkronize edilir.</p>
+      <p className="text-xs text-muted-foreground">Yedi etiketi tek ZIP dosyasıyla veya ayrı görseller halinde seçin. Dosya adlarına göre ürünlerle otomatik eşleştirilir; görseller medya kütüphanesine kaydedilip bulutla senkronize edilir.</p>
       <button type="button" className="w-full rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? "Etiketler aktarılıyor…" : "7 etiket görselini seç ve eşleştir"}
+        {busy ? "Etiketler aktarılıyor…" : "7 etiket ZIP dosyasını veya görselleri seç"}
       </button>
-      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={(event) => void importTemplates(event.target.files)} />
+      <input ref={input} type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple className="hidden" onChange={(event) => void importTemplates(event.target.files)} />
       <div className="grid grid-cols-2 gap-1 text-[11px] text-muted-foreground">
         {MATCHERS.map((item) => <span key={item.slug}>• {item.label}</span>)}
       </div>
