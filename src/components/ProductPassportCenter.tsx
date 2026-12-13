@@ -365,7 +365,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const [search,setSearch] = useState("");
   const [selected,setSelected] = useState("");
   const [showFullStudio,setShowFullStudio] = useState(false);
-  const [roastDates,setRoastDates] = useState<Record<string,string>>({});\n  const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
+  const [roastDates,setRoastDates] = useState<Record<string,string>>({});
+  const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
   const product = products.find(p=>p.groupId===selected) || products[0];
   const selectedId = product?.groupId || "";
   const [loaded,setLoaded] = useState(false);
@@ -373,6 +374,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     try {
       const saved = localStorage.getItem("forcoffee-product-passport-roast-dates");
       if (saved) setRoastDates(JSON.parse(saved));
+      const savedCodes = localStorage.getItem("forcoffee-product-passport-codes");
+      if (savedCodes) setPassportCodes(JSON.parse(savedCodes));
     } catch {}
     setLoaded(true);
   },[]);
@@ -383,6 +386,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const roastDate = roastDates[selectedId] || "";
   const bestBefore = addOneYear(roastDate);
   const profile = product ? getPassportData(product) : null;
+  const lotValue = passportCodes[selectedId]?.lot ?? profile?.lot ?? "";
+  const certificateValue = passportCodes[selectedId]?.certificate ?? profile?.certificate ?? "";
   function updateDate(value:string) {
     if (!selectedId) return;
     setRoastDates(s=>({...s,[selectedId]:value}));
