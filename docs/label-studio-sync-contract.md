@@ -1,71 +1,33 @@
-# For Coffee Label Studio ↔ Trendyol Studio sync contract
+# For Coffee Etiket Stüdyosu ↔ Trendyol Studio data sync
 
-The Trendyol Studio embeds `https://project-setup-finch.lovable.app/` and accepts messages only from that exact origin and the iframe window. The parent sends `SYNC_INIT` with schemaVersion 1, selectedProduct, products, savedDocuments, savedTemplates, and updatedAt.
+The source editor is `sajoo-tech/project-setup-finch` and is embedded at `https://project-setup-finch.lovable.app/`. The Trendyol Studio parent authenticates the administrator, reads/writes the shared state through its same-origin API, and stores the canonical data in the existing FOR COFFEE Supabase project.
 
-The Lovable app must install the receiver below in its root client component. This is required because cross-origin iframe localStorage is isolated; the parent cannot read or write the Lovable app's storage directly.
+## Shared storage
 
-```tsx
-import { useEffect } from "react";
+- `public.studio_sync_state`: full editor state JSON, including products, per-product layer designs, templates, and print settings.
+- `public.studio_sync_media`: media metadata and storage paths.
+- Private Storage bucket `forcoffee-studio-media`: original image blobs.
+- Both tables have RLS enabled and no grants for `anon` or `authenticated`. The service-role key is only used by server-side Trendyol Studio API routes.
+- The parent API is protected by the existing Trendyol Studio admin-session middleware.
 
-const PARENT_ORIGIN = "https://for-coffee-trendyol-studio-seckinyalcings-9111s-projects.vercel.app";
-const CHANNEL = "FORCOFFEE_LABEL_STUDIO";
+## Message protocol
 
-export function useForCoffeeStudioBridge({
-  loadProductContext,
-  importDocuments,
-  importTemplates,
-  exportCurrentDocument,
-}: {
-  loadProductContext: (payload: any) => void;
-  importDocuments: (items: any[]) => void;
-  importTemplates: (items: any[]) => void;
-  exportCurrentDocument: () => any;
-}) {
-  useEffect(() => {
-    const send = (type: string, payload?: any) => {
-      window.parent.postMessage({ channel: CHANNEL, type, payload }, PARENT_ORIGIN);
-    };
+All messages use channel `FORCOFFEE_LABEL_STUDIO`. The parent accepts messages only from `https://project-setup-finch.lovable.app` and only from the active iframe window. The editor accepts messages only from the configured Trendyol Studio production origin and only from `window.parent`.
 
-    const receive = (event: MessageEvent) => {
-      if (event.origin !== PARENT_ORIGIN || event.source !== window.parent) return;
-      const message = event.data;
-      if (!message || message.channel !== CHANNEL) return;
+- `STUDIO_READY`: emitted after the editor has hydrated its existing IndexedDB/localStorage data.
+- `SYNC_INIT`: parent sends shared cloud state, signed media URLs, and the selected Trendyol product context.
+- `SYNC_ACK`: editor confirms hydration and reports the media count.
+- `STUDIO_STATE_UPDATED`: editor sends the complete current `StudioState`; parent persists it through `PUT /api/studio-sync`.
+- `MEDIA_FILE_UPSERT`: editor sends a Blob and metadata; parent uploads it through `POST /api/studio-sync/media`.
+- `MEDIA_FILE_DELETE`: parent deletes the private storage object and metadata row.
+- `MEDIA_META_UPDATE`: parent updates a media file name.
+- `PRODUCT_CONTEXT_UPDATED`: parent sends the currently selected Trendyol product and its roast/lot/certificate values.
+- `PRODUCT_META_UPDATED`: editor can send roast date, lot, and certificate changes back to the Trendyol panel.
 
-      if (message.type === "SYNC_INIT") {
-        const payload = message.payload || {};
-        loadProductContext(payload);
-        if (Array.isArray(payload.savedDocuments)) importDocuments(payload.savedDocuments);
-        if (Array.isArray(payload.savedTemplates)) importTemplates(payload.savedTemplates);
-        send("SYNC_ACK", { schemaVersion: 1, receivedAt: new Date().toISOString() });
-      }
-    };
+## Data-preservation behavior
 
-    window.addEventListener("message", receive);
-    send("STUDIO_READY", { schemaVersion: 1 });
-    return () => window.removeEventListener("message", receive);
-  }, [loadProductContext, importDocuments, importTemplates]);
+The first cloud sync starts from the editor's existing local state and uploads its media; it does not replace the local design with an empty template. When cloud state already exists, product records and templates are merged by IDs and their update timestamps. Product matching uses normalized coffee names, while the original editor's layer geometry, image transforms, template designs, print settings, A4 layouts, PDF/PNG rendering and batch-print logic remain in the source editor.
 
-  return {
-    saveDocument: (document: any) => {
-      window.parent.postMessage({ channel: CHANNEL, type: "DOCUMENT_SAVED", payload: document }, PARENT_ORIGIN);
-    },
-    updateProductMeta: (payload: { groupId: string; roastDate?: string; lot?: string; certificate?: string }) => {
-      window.parent.postMessage({ channel: CHANNEL, type: "PRODUCT_META_UPDATED", payload }, PARENT_ORIGIN);
-    },
-    updateTemplates: (templates: any[]) => {
-      window.parent.postMessage({ channel: CHANNEL, type: "TEMPLATE_LIBRARY_UPDATED", payload: templates }, PARENT_ORIGIN);
-    },
-  };
-}
-```
+## Operational note
 
-## Required event mapping
-
-- On editor mount, send `STUDIO_READY`.
-- On `SYNC_INIT`, hydrate the editor's product fields and import the document/template arrays.
-- On template/document save, call `saveDocument` or `updateTemplates`.
-- When roast date, lot, or certificate changes in the editor, call `updateProductMeta`.
-- Preserve the editor's existing canvas/layers, print layout, and template schema. Map them into the message payload; do not replace the editor state with the Trendyol product object.
-- Validate every inbound message by both origin and `event.source`. Never use wildcard target origin.
-
-The parent-side bridge is committed in `src/components/ProductPassportCenter.tsx`. Until this receiver is added to the Lovable app's source, the iframe can display the editor but cannot exchange data. A Lovable preview URL alone does not grant source-code write access.
+The Lovable app is the original editor and receives its changes from the connected GitHub repository. The Trendyol Studio iframe is only the presentation surface; the actual persistence is the shared Supabase database and private Storage bucket. Never move the service-role key into the Lovable/browser project.
