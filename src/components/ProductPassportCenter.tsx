@@ -403,14 +403,21 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     products: products.map(p => ({groupId:p.groupId,title:p.title,variantCount:p.variantCount,totalStock:p.totalStock})),
     updatedAt: new Date().toISOString()
   };
-  function sendStudioSync() {
+  async function sendStudioSync() {
     const target = studioFrameRef.current?.contentWindow;
     if (!target) { setStudioSyncStatus("Stüdyo henüz yüklenmedi"); return; }
-    let savedDocuments:any[] = [], savedTemplates:any[] = [];
-    try { savedDocuments = JSON.parse(localStorage.getItem("forcoffee-label-studio-documents-v1") || "[]"); } catch {}
-    try { savedTemplates = JSON.parse(localStorage.getItem("forcoffee-label-studio-templates-v1") || "[]"); } catch {}
-    target.postMessage({channel:"FORCOFFEE_LABEL_STUDIO",type:"SYNC_INIT",payload:{...studioSyncPayload,savedDocuments,savedTemplates}},"https://project-setup-finch.lovable.app");
-    setStudioSyncStatus("Ürün verileri gönderildi");
+    try {
+      const response = await fetch("/api/studio-sync", { credentials:"same-origin", cache:"no-store" });
+      const cloud = await response.json();
+      if (!response.ok) throw new Error(cloud.error || "Ortak kayıt alanına erişilemedi.");
+      target.postMessage({
+        channel:"FORCOFFEE_LABEL_STUDIO", type:"SYNC_INIT",
+        payload:{...studioSyncPayload, cloudState:cloud.state, media:cloud.media || []}
+      },"https://project-setup-finch.lovable.app");
+      setStudioSyncStatus(cloud.state ? "Bulut verileri ve ürün bilgileri gönderildi" : "İlk bulut eşitlemesi başlatıldı");
+    } catch (error) {
+      setStudioSyncStatus(error instanceof Error ? error.message : "Ortak kayıt alanına bağlanılamadı");
+    }
   }
   useEffect(() => { if (showFullStudio) sendStudioSync(); }, [showFullStudio, selectedId, roastDate, bestBefore, lotValue, certificateValue]);
   useEffect(() => {
@@ -420,6 +427,31 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       if (!message || message.channel !== "FORCOFFEE_LABEL_STUDIO" || typeof message.type !== "string") return;
       if (message.type === "STUDIO_READY") { setStudioSyncStatus("Stüdyo bağlı"); sendStudioSync(); return; }
       if (message.type === "SYNC_ACK") { setStudioSyncStatus("Ürün ve şablon verileri alındı"); return; }
+      if (message.type === "SYNC_ERROR") { setStudioSyncStatus(message.payload?.message || "Stüdyo senkronizasyon hatası"); return; }
+      if (message.type === "STUDIO_STATE_UPDATED" && message.payload?.state) {
+        fetch("/api/studio-sync", { method:"PUT", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify({state:message.payload.state}) })
+          .then(async r => { const d=await r.json(); if(!r.ok) throw new Error(d.error || "Tasarım kaydedilemedi"); setStudioSyncStatus("Tasarım ve şablonlar ortak veritabanına kaydedildi"); })
+          .catch(e => setStudioSyncStatus(e instanceof Error ? e.message : "Tasarım kaydedilemedi"));
+        return;
+      }
+      if (message.type === "MEDIA_FILE_UPSERT" && message.payload?.item && message.payload?.blob instanceof Blob) {
+        const {item,blob}=message.payload;
+        fetch("/api/studio-sync/media", {method:"POST",credentials:"same-origin",headers:{"Content-Type":item.type,"x-media-id":item.id,"x-media-name":item.name,"x-media-width":String(item.width||0),"x-media-height":String(item.height||0)},body:blob})
+          .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Görsel kaydedilemedi");setStudioSyncStatus("Görsel kütüphanesi senkronize edildi")})
+          .catch(e=>setStudioSyncStatus(e instanceof Error?e.message:"Görsel senkronize edilemedi"));
+        return;
+      }
+      if (message.type === "MEDIA_FILE_DELETE" && message.payload?.id) {
+        fetch("/api/studio-sync/media",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:message.payload.id})})
+          .then(async r=>{if(!r.ok)throw new Error("Görsel silinemedi");setStudioSyncStatus("Silinen görsel ortak kütüphaneden kaldırıldı")})
+          .catch(e=>setStudioSyncStatus(e instanceof Error?e.message:"Görsel silinemedi"));
+        return;
+      }
+      if (message.type === "MEDIA_META_UPDATE" && message.payload?.id) {
+        fetch("/api/studio-sync/media",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(message.payload)})
+          .catch(()=>setStudioSyncStatus("Görsel adı senkronize edilemedi"));
+        return;
+      }
       if (message.type === "DOCUMENT_SAVED" && message.payload && typeof message.payload === "object") {
         try {
           const current = JSON.parse(localStorage.getItem("forcoffee-label-studio-documents-v1") || "[]");
