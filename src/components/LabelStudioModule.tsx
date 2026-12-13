@@ -4,9 +4,9 @@ import { StudioProvider } from "../label-studio/store";
 import FullLabelStudio from "./FullLabelStudio";
 import { Toaster } from "sonner";
 
-export default function LabelStudioModule() {
+export default function LabelStudioModule({ products = [] }: { products?: any[] }) {
   return (
-    <StudioProvider>
+    <StudioProvider products={products}>
       <div className="labelStudioModule">
         <Toaster position="top-right" richColors />
         <FullLabelStudio />
