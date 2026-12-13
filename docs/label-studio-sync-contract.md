@@ -1,6 +1,6 @@
 # For Coffee Label Studio ↔ Trendyol Studio sync contract
 
-The Trendyol Studio embeds `https://bean-to-label.lovable.app/` and accepts messages only from that exact origin and the iframe window. The parent sends `SYNC_INIT` with schemaVersion 1, selectedProduct, products, savedDocuments, savedTemplates, and updatedAt.
+The Trendyol Studio embeds `https://project-setup-finch.lovable.app/` and accepts messages only from that exact origin and the iframe window. The parent sends `SYNC_INIT` with schemaVersion 1, selectedProduct, products, savedDocuments, savedTemplates, and updatedAt.
 
 The Lovable app must install the receiver below in its root client component. This is required because cross-origin iframe localStorage is isolated; the parent cannot read or write the Lovable app's storage directly.
 
