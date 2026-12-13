@@ -368,6 +368,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const studioFrameRef = useRef<HTMLIFrameElement|null>(null);
   const [studioSyncStatus,setStudioSyncStatus] = useState("Stüdyo bağlantısı bekleniyor");
   const [studioReady,setStudioReady] = useState(false);
+  const [studioSynced,setStudioSynced] = useState(false);
   const [roastDates,setRoastDates] = useState<Record<string,string>>({});
   const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
   const product = products.find(p=>p.groupId===selected) || products[0];
@@ -420,20 +421,21 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       setStudioSyncStatus(error instanceof Error ? error.message : "Ortak kayıt alanına bağlanılamadı");
     }
   }
+  useEffect(() => { if (!showFullStudio) { setStudioReady(false); setStudioSynced(false); } }, [showFullStudio]);
   useEffect(() => {
-    if (!showFullStudio || !studioReady) return;
+    if (!showFullStudio || !studioSynced) return;
     studioFrameRef.current?.contentWindow?.postMessage(
       {channel:"FORCOFFEE_LABEL_STUDIO",type:"PRODUCT_CONTEXT_UPDATED",payload:studioSyncPayload},
       "https://project-setup-finch.lovable.app"
     );
-  }, [showFullStudio, studioReady, selectedId, roastDate, bestBefore, lotValue, certificateValue]);
+  }, [showFullStudio, studioSynced, selectedId, roastDate, bestBefore, lotValue, certificateValue]);
   useEffect(() => {
     const onStudioMessage = (event: MessageEvent) => {
       if (event.origin !== "https://project-setup-finch.lovable.app" || event.source !== studioFrameRef.current?.contentWindow) return;
       const message = event.data;
       if (!message || message.channel !== "FORCOFFEE_LABEL_STUDIO" || typeof message.type !== "string") return;
-      if (message.type === "STUDIO_READY") { setStudioReady(true); setStudioSyncStatus("Stüdyo bağlı"); sendStudioSync(); return; }
-      if (message.type === "SYNC_ACK") { setStudioSyncStatus("Ürün ve şablon verileri alındı"); return; }
+      if (message.type === "STUDIO_READY") { setStudioReady(true); setStudioSynced(false); setStudioSyncStatus("Stüdyo bağlı · bulut verileri yükleniyor"); sendStudioSync(); return; }
+      if (message.type === "SYNC_ACK") { setStudioSynced(true); setStudioSyncStatus("Ürün, tasarım ve görsel verileri eşitlendi"); return; }
       if (message.type === "SYNC_ERROR") { setStudioSyncStatus(message.payload?.message || "Stüdyo senkronizasyon hatası"); return; }
       if (message.type === "STUDIO_STATE_UPDATED" && message.payload?.state) {
         fetch("/api/studio-sync", { method:"PUT", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify({state:message.payload.state}) })
