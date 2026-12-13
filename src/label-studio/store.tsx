@@ -404,12 +404,19 @@ export function StudioProvider({ children, products = [] }: { children: ReactNod
         }
         if (Array.isArray(payload?.media) && payload.media.length) {
           await importRemoteMedia(payload.media);
-          if (cancelled) return;
-          const rows = await listMedia();
-          setMedia(rows.map((x) => x.item));
-          setMediaUrls(Object.fromEntries(rows.map((x) => [x.item.id, x.url])));
         }
+        if (cancelled) return;
+        const rows = await listMedia();
+        setMedia(rows.map((x) => x.item));
+        setMediaUrls(Object.fromEntries(rows.map((x) => [x.item.id, x.url])));
         directSyncReady.current = true;
+        const initialStateToSave = { ...stateRef.current, updatedAt: Date.now() };
+        const saveResponse = await fetch("/api/studio-sync", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: initialStateToSave }),
+        });
+        if (!saveResponse.ok) throw new Error("İlk tasarım eşitlemesi tamamlanamadı.");
       } catch (error) {
         directSyncReady.current = true;
         toast.error(error instanceof Error ? error.message : "Etiket stüdyosu eşitlemesi başlatılamadı.");
