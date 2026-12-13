@@ -17,6 +17,7 @@ import { missingImages } from "../label-studio/lib/images";
 import { DPIS } from "../label-studio/lib/layout";
 import { renderSheet } from "../label-studio/lib/render";
 import { createPdf, deliverPdf, exportPdf, exportSheetPng, exportSinglePng, lowResWarnings, printSheet, sheetSlots, sheetPages } from "../label-studio/lib/export";
+import LabelTemplateBatchImport from "./LabelTemplateBatchImport";
 
 const inp = "w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm";
 const btn = "inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40";
@@ -314,6 +315,7 @@ export default function FullLabelStudio() {
             <>
               <div className={`${card} space-y-2`}>
                 <h3 className="font-display font-semibold">{product.info.name}</h3>
+                <LabelTemplateBatchImport />
                 {(["name", "subtitle", "category", "code", "origin", "region", "altitude", "variety", "process", "roastLevel", "body", "acidity", "aroma", "balance", "finish", "notes", "weight"] as const).map((k) => {
                   const multiline = k === "aroma" || k === "notes";
                   return (
