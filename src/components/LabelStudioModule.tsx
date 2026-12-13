@@ -20,7 +20,8 @@ export default function LabelStudioModule({ products = [], initialTab = "design"
             <button type="button" onClick={() => setWorkspace("quick-print")} className={workspace === "quick-print" ? "rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground" : "rounded-md border border-border px-3 py-2 text-sm"}>Hızlı Baskı Merkezi</button>
           </div>
         </div>
-        {workspace === "editor" ? <FullLabelStudio initialTab={initialTab} /> : <div className="p-4"><LabelPrintCenter products={products} onLoadProducts={onLoadProducts} busy={busy} /></div>}
+        <div className={workspace === "editor" ? "" : "hidden"}><FullLabelStudio initialTab={initialTab} /></div>
+        <div className={workspace === "quick-print" ? "p-4" : "hidden"}><LabelPrintCenter products={products} onLoadProducts={onLoadProducts} busy={busy} /></div>
       </div>
     </StudioProvider>
   );
