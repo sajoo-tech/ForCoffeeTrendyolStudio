@@ -6,7 +6,8 @@ import JSZip from "jszip";
 import { useStudio } from "../label-studio/store";
 
 const MATCHERS: Array<{ slug: string; terms: string[]; label: string }> = [
-  { slug: "colombia-supremo", terms: ["colombia", "kolombiya"], label: "Colombia Supremo" },
+  { slug: "kolombiya-huila", terms: ["kolombiyahuila", "colombiahuila", "huila"], label: "Kolombiya Huila" },
+  { slug: "colombia-supremo", terms: ["colombiasupremo", "kolombiyasupremo", "colombia", "kolombiya"], label: "Colombia Supremo" },
   { slug: "costa-rica-tarrazu", terms: ["costa-rica", "costarica", "tarrazu"], label: "Costa Rica Tarrazú" },
   { slug: "decaf-kafeinsiz-turk-kahvesi", terms: ["turkdecaf", "kafeinsizturk", "turkkahvesi"], label: "Decaf Kafeinsiz Türk Kahvesi" },
   { slug: "ethiopian-sidamo", terms: ["ethiopia", "ethiopian", "sidamo", "etiyopya"], label: "Ethiopian Sidamo" },
@@ -23,7 +24,6 @@ const MATCHERS: Array<{ slug: string; terms: string[]; label: string }> = [
   { slug: "sumatra-blue-batak", terms: ["sumatra", "batak"], label: "Sumatra Blue Batak" },
   { slug: "uganda-bigusi", terms: ["uganda", "bigusi"], label: "Uganda Bigusi" },
   { slug: "honduras", terms: ["honduras"], label: "Honduras" },
-  { slug: "kolombiya-huila", terms: ["kolombiyahuila", "huila"], label: "Kolombiya Huila" },
   { slug: "espresso-african-gold", terms: ["africangold", "espressoafrican"], label: "Espresso African Gold" },
 ];
 
@@ -57,12 +57,27 @@ export default function LabelTemplateBatchImport() {
       const imported = await addFiles(selectedFiles);
       let assigned = 0;
       const unmatched: string[] = [];
+      const assignedSlugs = new Set<string>();
       for (const media of imported) {
         const filename = normalize(media.name);
-        const match = MATCHERS.find((item) => item.terms.some((term) => filename.includes(normalize(term))));
-        if (!match) { unmatched.push(media.name); continue; }
+        const candidates = MATCHERS.flatMap((item) => item.terms
+          .map((term) => normalize(term))
+          .filter((term) => term.length > 0 && filename.includes(term))
+          .map((term) => ({ item, score: term.length })))
+          .sort((a, b) => b.score - a.score);
+        const best = candidates[0];
+        if (!best) { unmatched.push(media.name); continue; }
+        if (candidates[1]?.score === best.score && candidates[1]?.item.slug !== best.item.slug) {
+          unmatched.push(`${media.name} (birden fazla ürünle eşleşiyor)`);
+          continue;
+        }
+        if (assignedSlugs.has(best.item.slug)) {
+          unmatched.push(`${media.name} (aynı ürün için birden fazla görsel)`);
+          continue;
+        }
         // Import the front artwork only. Preserve the existing product back-passport design and its layers.
-        updateProduct(match.slug, { frontOverride: `media:${media.id}` });
+        updateProduct(best.item.slug, { frontOverride: `media:${media.id}` });
+        assignedSlugs.add(best.item.slug);
         assigned += 1;
       }
       if (assigned) toast.success(`${assigned} ürünün ön pasaport görseli güncellendi. Arka pasaport tasarımları korundu.`);
