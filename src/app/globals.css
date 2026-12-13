@@ -152,6 +152,7 @@
 .sellerHeaderTools { gap: 8px; }
 .sellerHeaderTools button { border: 1px solid color-mix(in srgb, var(--seller-surface) 23%, var(--seller-ink)); background: color-mix(in srgb, var(--seller-surface) 8%, var(--seller-ink)); color: var(--seller-surface); }
 .sellerHeaderTools button:disabled { opacity: .65; cursor: wait; }
+.sellerHeaderTools .sellerRefreshButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 44px; padding-inline: 12px; border-radius: 14px; font: 700 13px/1.2 'DM Sans', sans-serif; white-space: nowrap; }
 .sellerHeaderIntro { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .sellerHeaderIntro p { margin: 0 0 3px; }
 .sellerHeaderIntro h1 { margin: 0; font: 800 clamp(30px, 5vw, 45px)/1.12 Manrope, sans-serif; letter-spacing: -.05em; text-wrap: balance; }
