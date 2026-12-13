@@ -18,7 +18,7 @@ export function applyProductPatch(p: ProductState, patch: ProductPatch): Product
   return next;
 }
 
-export function newProductState(info: ProductInfo, shelfLife: number | null = 12): ProductState {
+export function newProductState(info: ProductInfo, _shelfLife: number | null = 12): ProductState {
   const row = productSheet[info.slug as keyof typeof productSheet];
   const roast = "";
   return {
