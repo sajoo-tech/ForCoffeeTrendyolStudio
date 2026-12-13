@@ -1,39 +1,33 @@
 import type { PrintSettings, ProductInfo, ProductState, StudioState, Template } from "../types";
-import { addMonths, todayIso } from "./dates";
+import { addMonths } from "./dates";
 import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight, productBackDesign } from "./design";
 import { randomLevels } from "./levels";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../data/products";
 import productSheet from "../data/productSheet.json";
-import { tasteLines } from "./tokens";
-
-const AFRICAN_GOLD_SLUG = "espresso-african-gold";
-// User-provided production dates; lot and certificate in the sheet are example references.
-const AFRICAN_GOLD_DATES = { roast: "2026-12-03", tett: "2027-12-03" };
 
 export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partial<ProductInfo> };
 
 /** T.E.T.T. = roast date + shelf life, unless the user typed it manually. */
 export function applyProductPatch(p: ProductState, patch: ProductPatch): ProductState {
   const next: ProductState = { ...p, ...patch, info: { ...p.info, ...(patch.info ?? {}) }, updatedAt: Date.now() };
-  if ("tett" in patch && patch.tett !== undefined) next.tettManual = true;
-  if ("roast" in patch || "shelfLifeMonths" in patch) {
-    if (!("tett" in patch)) next.tettManual = patch.tettManual ?? false;
-  }
-  if (!next.tettManual) next.tett = next.shelfLifeMonths != null ? addMonths(next.roast, next.shelfLifeMonths) : next.tett;
+  // T.E.T.T. is always derived from the selected roast date: exactly 12 months later.
+  next.shelfLifeMonths = 12;
+  next.tettManual = false;
+  next.tett = addMonths(next.roast, 12);
   return next;
 }
 
-export function newProductState(info: ProductInfo, shelfLife: number | null = 12): ProductState {
+export function newProductState(info: ProductInfo, _shelfLife: number | null = 12): ProductState {
   const row = productSheet[info.slug as keyof typeof productSheet];
-  const roast = info.slug === AFRICAN_GOLD_SLUG ? AFRICAN_GOLD_DATES.roast : row ? "" : todayIso();
+  const roast = "";
   return {
     info,
     levels: row ? { ...row.levels, roast: row.levels.roast === 4 ? 4 : 3 } : randomLevels(),
     frontOverride: "",
     roast,
-    tett: info.slug === AFRICAN_GOLD_SLUG ? AFRICAN_GOLD_DATES.tett : addMonths(roast, shelfLife),
-    tettManual: info.slug === AFRICAN_GOLD_SLUG,
-    shelfLifeMonths: shelfLife,
+    tett: addMonths(roast, 12),
+    tettManual: false,
+    shelfLifeMonths: 12,
     lot: row?.lot ?? "",
     cert: row?.cert ?? "",
     grinds: [],
@@ -49,12 +43,18 @@ function productBackFor(slug: string): Pick<ProductState, "templateId" | "design
   return url ? { templateId: PRODUCT_BACK_TEMPLATE_ID, design: productBackDesign(url) } : { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
 }
 
-/** Switches products that have a finished back label to it; product data and dates are kept. */
+/** Refresh every catalog product to the current back-label system and fill missing batch/certificate references. */
 export function upgradeProductBackLabels(s: StudioState): StudioState {
   const products = { ...s.products };
   for (const [slug, p] of Object.entries(products)) {
-    const hasGeneratedBack = p.design.layers.some((l) => l.type === "image" && l.src === `/labels/back/${slug}.svg`);
-    if (PRODUCT_BACK_URLS[slug] || hasGeneratedBack) products[slug] = { ...p, ...productBackFor(slug) };
+    const row = productSheet[slug as keyof typeof productSheet];
+    const back = productBackFor(slug);
+    products[slug] = {
+      ...p,
+      ...back,
+      lot: p.lot?.trim() ? p.lot : row?.lot ?? "",
+      cert: p.cert?.trim() ? p.cert : row?.cert ?? "",
+    };
   }
   return { ...s, products };
 }
@@ -101,7 +101,11 @@ export function mergeSaved(saved: unknown): StudioState {
   const products = { ...base.products };
   for (const [slug, p] of Object.entries(s.products ?? {})) {
     const def = products[slug];
-    products[slug] = def ? { ...def, ...p, info: { ...def.info, ...p.info } } : p;
+    if (def) {
+      const merged = { ...def, ...p, info: { ...def.info, ...p.info } };
+      // Keep the operator-selected roast date, but always migrate legacy T.E.T.T. to roast + 12 months.
+      products[slug] = { ...merged, shelfLifeMonths: 12, tettManual: false, tett: addMonths(merged.roast, 12) };
+    } else products[slug] = p;
   }
   const order = [...(s.order ?? []).filter((k) => products[k]), ...base.order.filter((k) => !(s.order ?? []).includes(k))];
   const userTemplates = (s.templates ?? []).filter((t) => !t.builtIn);
@@ -365,27 +369,6 @@ export function upgradeProductFrontImages(s: StudioState): StudioState {
     }),
   );
   return { ...s, products };
-}
-
-/** Apply this product revision once, preserving all artwork, other products and print settings. */
-export function upgradeAfricanGold(s: StudioState): StudioState {
-  const product = s.products[AFRICAN_GOLD_SLUG];
-  if (!product) return s;
-  const { lot, cert, levels, ...info } = productSheet[AFRICAN_GOLD_SLUG];
-  const [taste1 = "", taste2 = "", taste3 = "", taste4 = ""] = tasteLines(info);
-  const updated: ProductState = {
-    ...product,
-    info: { ...product.info, ...info, taste1, taste2, taste3, taste4 },
-    levels: { body: levels.body, acidity: levels.acidity, roast: 4 },
-    ...AFRICAN_GOLD_DATES,
-    tettManual: true,
-    shelfLifeMonths: 12,
-    lot,
-    cert,
-    grinds: [],
-    updatedAt: Date.now(),
-  };
-  return { ...s, products: { ...s.products, [AFRICAN_GOLD_SLUG]: updated } };
 }
 
 /** Upgrade only recognized origin fields on fixed back labels; never overwrite product data or custom artwork. */

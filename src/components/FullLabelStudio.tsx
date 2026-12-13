@@ -62,10 +62,10 @@ function Num({ label, value, onChange, step = 1 }: { label: string; value: numbe
   );
 }
 
-export default function FullLabelStudio() {
+export default function FullLabelStudio({ initialTab = "design" }: { initialTab?: "design" | "print" }) {
   const s = useStudio();
   const products = useProducts();
-  const [tab, setTab] = useState<"design" | "product" | "media" | "print">("design");
+  const [tab, setTab] = useState<"design" | "product" | "media" | "print">(initialTab);
   const [sel, setSel] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -111,6 +111,11 @@ export default function FullLabelStudio() {
   const printPages = sheetPages(s.state).pages;
   const currentPage = Math.min(pageIndex, Math.max(0, printPages.length - 1));
   const printable = printPages.length > 0;
+  const printSlugs = P.mode === "batch" ? P.batch : P.mode === "each" ? P.slots.filter(Boolean) : [P.main];
+  const missingRoastProducts = [...new Set(printSlugs)]
+    .map((slug) => s.state.products[slug])
+    .filter((item): item is ProductState => !!item && (!item.roast || !item.tett))
+    .map((item) => item.info.name);
 
   return (
     <div className="min-h-screen bg-background">
@@ -315,7 +320,6 @@ export default function FullLabelStudio() {
             <>
               <div className={`${card} space-y-2`}>
                 <h3 className="font-display font-semibold">{product.info.name}</h3>
-                <LabelTemplateBatchImport />
                 {(["name", "subtitle", "category", "code", "origin", "region", "altitude", "variety", "process", "roastLevel", "body", "acidity", "aroma", "balance", "finish", "notes", "weight"] as const).map((k) => {
                   const multiline = k === "aroma" || k === "notes";
                   return (
@@ -344,8 +348,8 @@ export default function FullLabelStudio() {
                 <p className="text-xs text-muted-foreground">Ön etiket görselinin üzerindeki yazılar resmin parçasıdır; değiştirmek için Görseller'den yeni görsel yükleyip "Ürün görseli yap" deyin.</p>
                 <div className="grid grid-cols-2 gap-2">
                   <label className={lbl}>Kavurma tarihi<input type="date" className={inp} value={product.roast} onChange={(e) => s.updateProduct(product.info.slug, { roast: e.target.value })} /></label>
-                  <label className={lbl}>T.E.T.T.<input type="date" className={inp} value={product.tett} onChange={(e) => s.updateProduct(product.info.slug, { tett: e.target.value })} /></label>
-                  <Num label="Raf ömrü (ay)" value={product.shelfLifeMonths ?? 0} onChange={(v) => s.updateProduct(product.info.slug, { shelfLifeMonths: v })} />
+                  <label className={lbl}>T.E.T.T. · otomatik<input type="date" className={inp} value={product.tett} readOnly aria-readonly="true" /><span className="text-[10px] font-normal">Seçilen kavurma tarihinden 1 yıl sonrası.</span></label>
+                  <div className={lbl}><span>Raf ömrü</span><div className={`${inp} flex items-center`}>12 ay · sabit</div></div>
                   <label className={lbl}>Lot / Parti<input className={inp} value={product.lot} onChange={(e) => s.updateProduct(product.info.slug, { lot: e.target.value })} /></label>
                 </div>
                 <label className={lbl}>Sertifika<input className={inp} value={product.cert} onChange={(e) => s.updateProduct(product.info.slug, { cert: e.target.value })} /></label>
@@ -398,6 +402,7 @@ export default function FullLabelStudio() {
 
           {tab === "print" && (
             <div className={`${card} space-y-3`}>
+              <LabelTemplateBatchImport />
               <div className="flex flex-wrap gap-1">{(["4", "8", "custom"] as const).map((k) => <button key={k} className={P.layout === k ? gold : btn} onClick={() => s.updatePrint({ layout: k })}>{k === "4" ? "4'lü A4 dikey" : k === "8" ? "8'li A4 yatay" : "Özel ölçü"}</button>)}</div>
               {P.layout === "custom" && (
                 <div className="grid grid-cols-3 gap-2">
@@ -430,12 +435,13 @@ export default function FullLabelStudio() {
                   ))}
                 </details>
               )}
+              {missingRoastProducts.length > 0 && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">Baskıdan önce kavurma tarihi seçin: {missingRoastProducts.join(", ")}. Ürünü soldan seçip “Ürün & Şablon” bölümünden tarihi girin. T.E.T.T. otomatik hesaplanır.</div>}
               {lowResWarnings(s.state, s.mediaUrls).map((x) => <p key={x} className="text-xs text-destructive">Düşük çözünürlük: {x}</p>)}
               <div className="grid grid-cols-2 gap-2">
-                <Button className="h-auto whitespace-normal" disabled={busy || !printable} onClick={() => run(async () => { if (P.mode === "batch") setPreparedPdf(await createPdf(s.state, s.mediaUrls)); else await exportPdf(s.state, s.mediaUrls); })}><FileDown />{busy ? "Hazırlanıyor…" : P.mode === "batch" ? "PDF hazırla" : "PDF"}</Button>
-                <Button variant="outline" disabled={busy || !printable} onClick={() => run(() => printSheet(s.state, s.mediaUrls))}><Printer />Yazdır</Button>
-                {P.mode !== "batch" && <Button variant="outline" disabled={busy || !printable} onClick={() => run(() => exportSheetPng(s.state, s.mediaUrls))}><ImageDown />A4 PNG</Button>}
-                <Button className="h-auto whitespace-normal" variant="outline" disabled={busy || !product || !sheet.layout.cells.length} onClick={() => product && run(() => exportSinglePng(s.state, product, s.mediaUrls))}><Flag />Tek etiket PNG</Button>
+                <Button className="h-auto whitespace-normal" disabled={busy || !printable || missingRoastProducts.length > 0} onClick={() => run(async () => { if (P.mode === "batch") setPreparedPdf(await createPdf(s.state, s.mediaUrls)); else await exportPdf(s.state, s.mediaUrls); })}><FileDown />{busy ? "Hazırlanıyor…" : P.mode === "batch" ? "PDF hazırla" : "PDF"}</Button>
+                <Button variant="outline" disabled={busy || !printable || missingRoastProducts.length > 0} onClick={() => run(() => printSheet(s.state, s.mediaUrls))}><Printer />Yazdır</Button>
+                {P.mode !== "batch" && <Button variant="outline" disabled={busy || !printable || missingRoastProducts.length > 0} onClick={() => run(() => exportSheetPng(s.state, s.mediaUrls))}><ImageDown />A4 PNG</Button>}
+                <Button className="h-auto whitespace-normal" variant="outline" disabled={busy || !product || !sheet.layout.cells.length || !product.roast || !product.tett} onClick={() => product && run(() => exportSinglePng(s.state, product, s.mediaUrls))}><Flag />Tek etiket PNG</Button>
                 {P.mode === "batch" && preparedPdf && <Button className="col-span-2" onClick={() => void deliverPdf(preparedPdf).catch((e: unknown) => toast.error(e instanceof Error ? e.message : String(e)))}><FileDown />PDF indir · {printPages.length} sayfa</Button>}
               </div>
               <p className="text-xs text-muted-foreground">Yazdırırken ölçeği %100 (gerçek boyut) seçin.</p>
