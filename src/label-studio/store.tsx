@@ -327,7 +327,7 @@ function upgradeProductBacks(s: StudioState): StudioState {
   return next;
 }
 
-export function StudioProvider({ children }: { children: ReactNode }) {
+export function StudioProvider({ children, products = [] }: { children: ReactNode; products?: any[] }) {
   const [state, setState] = useState<StudioState>(initialState);
   const [ready, setReady] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
@@ -374,6 +374,16 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+
+  // Feed the live Trendyol catalog into the label editor without replacing its editable product artwork.
+  useEffect(() => {
+    if (!ready || !products.length) return;
+    setState((current) => {
+      const next = applyTrendyolContext(current, { products });
+      stateRef.current = next;
+      return next;
+    });
+  }, [ready, products]);
 
   // Direct in-app Supabase sync: the editor now lives inside Trendyol Studio, not in an iframe.
   useEffect(() => {
