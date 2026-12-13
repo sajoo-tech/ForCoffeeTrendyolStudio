@@ -341,6 +341,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef(state);
   stateRef.current = state;
   const cloudSyncReady = useRef(false);
+  const directSyncReady = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -373,6 +374,85 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+
+  // Direct in-app Supabase sync: the editor now lives inside Trendyol Studio, not in an iframe.
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/studio-sync", { cache: "no-store" });
+        if (!response.ok) throw new Error("Ortak etiket stüdyosu verisi yüklenemedi.");
+        const payload = await response.json();
+        if (cancelled) return;
+        const remoteState = payload?.state?.state;
+        if (remoteState && typeof remoteState === "object") {
+          const merged = mergeStudioStates(stateRef.current, mergeSaved(remoteState));
+          stateRef.current = merged;
+          setState(merged);
+          localStorage.setItem(KEY, JSON.stringify(merged));
+        }
+        if (Array.isArray(payload?.media) && payload.media.length) {
+          await importRemoteMedia(payload.media);
+          if (cancelled) return;
+          const rows = await listMedia();
+          setMedia(rows.map((x) => x.item));
+          setMediaUrls(Object.fromEntries(rows.map((x) => [x.item.id, x.url])));
+        }
+        directSyncReady.current = true;
+      } catch (error) {
+        directSyncReady.current = true;
+        toast.error(error instanceof Error ? error.message : "Etiket stüdyosu eşitlemesi başlatılamadı.");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [ready]);
+
+  // Persist the design state to the shared Supabase-backed workspace.
+  useEffect(() => {
+    if (!ready || !directSyncReady.current) return;
+    const t = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/studio-sync", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: { ...state, updatedAt: Date.now() } }),
+        });
+        if (!response.ok) throw new Error("Etiket tasarımı buluta kaydedilemedi.");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Bulut kaydı başarısız.");
+      }
+    }, 900);
+    return () => clearTimeout(t);
+  }, [state, ready]);
+
+  // Keep the shared media library synchronized independently from design autosave.
+  useEffect(() => {
+    if (!ready || !directSyncReady.current) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const rows = await exportMediaFiles();
+        const media = await Promise.all(rows.map(async ({ item, blob }) => {
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          let binary = "";
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+          return { ...item, base64: btoa(binary) };
+        }));
+        if (cancelled) return;
+        const response = await fetch("/api/studio-sync", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ media }),
+        });
+        if (!response.ok) throw new Error("Görsel kütüphanesi buluta eşitlenemedi.");
+      } catch (error) {
+        if (!cancelled) toast.error(error instanceof Error ? error.message : "Medya eşitlemesi başarısız.");
+      }
+    }, 1200);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [media, ready]);
 
   // Parent bridge: hydrate from the shared Trendyol workspace, then keep state and media in sync.
   useEffect(() => {
