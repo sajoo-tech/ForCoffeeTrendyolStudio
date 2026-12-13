@@ -117,7 +117,7 @@ export default function FullLabelStudio() {
         <span className="grid h-9 w-9 place-items-center rounded-md bg-primary font-display font-bold text-primary-foreground">FC</span>
         <div className="leading-tight"><div className="font-display text-lg font-bold tracking-wide">FOR COFFEE</div><div className="text-[10px] tracking-[0.25em] text-sidebar-primary">ETİKET STÜDYOSU</div></div>
         <nav className="ml-auto flex flex-wrap gap-1">
-          <Button asChild variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"><Link to="/orders">Sipariş PDF</Link></Button>
+          
           {([["design", "Tasarım"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
           ))}
