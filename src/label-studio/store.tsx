@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
-import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, upgradeProductBackLabels, type ProductPatch } from "./lib/productState";
+import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeOriginReadability, upgradeProductBackLabels, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
 import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia, exportMediaFiles, importRemoteMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
@@ -300,15 +300,6 @@ function upgradeToSingleFixedTemplate(s: StudioState): StudioState {
   return next;
 }
 
-const AFRICAN_GOLD_UPGRADE_KEY = "forcoffee.upgrade.african-gold.2026-12-04.v1";
-function upgradeAfricanGoldInformation(s: StudioState): StudioState {
-  if (localStorage.getItem(AFRICAN_GOLD_UPGRADE_KEY)) return s;
-  const next = upgradeAfricanGold(s);
-  localStorage.setItem(KEY, JSON.stringify(next));
-  localStorage.setItem(AFRICAN_GOLD_UPGRADE_KEY, "1");
-  return next;
-}
-
 const ORIGIN_READABILITY_UPGRADE_KEY = "forcoffee.upgrade.origin-readability.2026-12-04.v2";
 function upgradeOriginTypography(s: StudioState): StudioState {
   if (localStorage.getItem(ORIGIN_READABILITY_UPGRADE_KEY)) return s;
@@ -351,7 +342,6 @@ export function StudioProvider({ children, products = [] }: { children: ReactNod
         const raw = localStorage.getItem(KEY);
         s = raw ? mergeSaved(JSON.parse(raw)) : await migrateLegacy(initialState());
         s = upgradeToSingleFixedTemplate(upgradeFrontImages(repairTaste(upgradeTaste4(upgradeBackSrc(upgradeDateSize(upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))))))))));
-        s = upgradeAfricanGoldInformation(s);
         s = upgradeOriginTypography(s);
         s = upgradeProductBacks(s);
       } catch {
