@@ -62,10 +62,10 @@ function Num({ label, value, onChange, step = 1 }: { label: string; value: numbe
   );
 }
 
-export default function FullLabelStudio() {
+export default function FullLabelStudio({ initialTab = "design" }: { initialTab?: "design" | "print" }) {
   const s = useStudio();
   const products = useProducts();
-  const [tab, setTab] = useState<"design" | "product" | "media" | "print">("design");
+  const [tab, setTab] = useState<"design" | "product" | "media" | "print">(initialTab);
   const [sel, setSel] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
