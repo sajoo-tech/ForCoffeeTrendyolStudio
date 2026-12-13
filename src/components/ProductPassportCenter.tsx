@@ -412,12 +412,14 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     target.postMessage({channel:"FORCOFFEE_LABEL_STUDIO",type:"SYNC_INIT",payload:{...studioSyncPayload,savedDocuments,savedTemplates}},"https://bean-to-label.lovable.app");
     setStudioSyncStatus("Ürün verileri gönderildi");
   }
+  useEffect(() => { if (showFullStudio) sendStudioSync(); }, [showFullStudio, selectedId, roastDate, bestBefore, lotValue, certificateValue]);
   useEffect(() => {
     const onStudioMessage = (event: MessageEvent) => {
       if (event.origin !== "https://bean-to-label.lovable.app" || event.source !== studioFrameRef.current?.contentWindow) return;
       const message = event.data;
       if (!message || message.channel !== "FORCOFFEE_LABEL_STUDIO" || typeof message.type !== "string") return;
       if (message.type === "STUDIO_READY") { setStudioSyncStatus("Stüdyo bağlı"); sendStudioSync(); return; }
+      if (message.type === "SYNC_ACK") { setStudioSyncStatus("Ürün ve şablon verileri alındı"); return; }
       if (message.type === "DOCUMENT_SAVED" && message.payload && typeof message.payload === "object") {
         try {
           const current = JSON.parse(localStorage.getItem("forcoffee-label-studio-documents-v1") || "[]");
