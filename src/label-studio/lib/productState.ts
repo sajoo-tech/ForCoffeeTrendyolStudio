@@ -1,5 +1,5 @@
 import type { PrintSettings, ProductInfo, ProductState, StudioState, Template } from "../types";
-import { addMonths, todayIso } from "./dates";
+import { addMonths } from "./dates";
 import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight, productBackDesign } from "./design";
 import { randomLevels } from "./levels";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../data/products";
