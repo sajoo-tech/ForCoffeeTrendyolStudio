@@ -6,34 +6,29 @@ import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../data/pro
 import productSheet from "../data/productSheet.json";
 import { tasteLines } from "./tokens";
 
-const AFRICAN_GOLD_SLUG = "espresso-african-gold";
-// User-provided production dates; lot and certificate in the sheet are example references.
-const AFRICAN_GOLD_DATES = { roast: "2026-12-03", tett: "2027-12-03" };
-
 export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partial<ProductInfo> };
 
 /** T.E.T.T. = roast date + shelf life, unless the user typed it manually. */
 export function applyProductPatch(p: ProductState, patch: ProductPatch): ProductState {
   const next: ProductState = { ...p, ...patch, info: { ...p.info, ...(patch.info ?? {}) }, updatedAt: Date.now() };
-  if ("tett" in patch && patch.tett !== undefined) next.tettManual = true;
-  if ("roast" in patch || "shelfLifeMonths" in patch) {
-    if (!("tett" in patch)) next.tettManual = patch.tettManual ?? false;
-  }
-  if (!next.tettManual) next.tett = next.shelfLifeMonths != null ? addMonths(next.roast, next.shelfLifeMonths) : next.tett;
+  // T.E.T.T. is always derived from the selected roast date: exactly 12 months later.
+  next.shelfLifeMonths = 12;
+  next.tettManual = false;
+  next.tett = addMonths(next.roast, 12);
   return next;
 }
 
 export function newProductState(info: ProductInfo, shelfLife: number | null = 12): ProductState {
   const row = productSheet[info.slug as keyof typeof productSheet];
-  const roast = info.slug === AFRICAN_GOLD_SLUG ? AFRICAN_GOLD_DATES.roast : row ? "" : todayIso();
+  const roast = "";
   return {
     info,
     levels: row ? { ...row.levels, roast: row.levels.roast === 4 ? 4 : 3 } : randomLevels(),
     frontOverride: "",
     roast,
-    tett: info.slug === AFRICAN_GOLD_SLUG ? AFRICAN_GOLD_DATES.tett : addMonths(roast, shelfLife),
-    tettManual: info.slug === AFRICAN_GOLD_SLUG,
-    shelfLifeMonths: shelfLife,
+    tett: addMonths(roast, 12),
+    tettManual: false,
+    shelfLifeMonths: 12,
     lot: row?.lot ?? "",
     cert: row?.cert ?? "",
     grinds: [],
