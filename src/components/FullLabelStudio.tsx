@@ -315,7 +315,6 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
             <>
               <div className={`${card} space-y-2`}>
                 <h3 className="font-display font-semibold">{product.info.name}</h3>
-                <LabelTemplateBatchImport />
                 {(["name", "subtitle", "category", "code", "origin", "region", "altitude", "variety", "process", "roastLevel", "body", "acidity", "aroma", "balance", "finish", "notes", "weight"] as const).map((k) => {
                   const multiline = k === "aroma" || k === "notes";
                   return (
@@ -398,6 +397,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
 
           {tab === "print" && (
             <div className={`${card} space-y-3`}>
+              <LabelTemplateBatchImport />
               <div className="flex flex-wrap gap-1">{(["4", "8", "custom"] as const).map((k) => <button key={k} className={P.layout === k ? gold : btn} onClick={() => s.updatePrint({ layout: k })}>{k === "4" ? "4'lü A4 dikey" : k === "8" ? "8'li A4 yatay" : "Özel ölçü"}</button>)}</div>
               {P.layout === "custom" && (
                 <div className="grid grid-cols-3 gap-2">
