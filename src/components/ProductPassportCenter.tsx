@@ -367,6 +367,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const [showFullStudio,setShowFullStudio] = useState(false);
   const studioFrameRef = useRef<HTMLIFrameElement|null>(null);
   const [studioSyncStatus,setStudioSyncStatus] = useState("Stüdyo bağlantısı bekleniyor");
+  const [studioReady,setStudioReady] = useState(false);
   const [roastDates,setRoastDates] = useState<Record<string,string>>({});
   const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
   const product = products.find(p=>p.groupId===selected) || products[0];
@@ -419,13 +420,19 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       setStudioSyncStatus(error instanceof Error ? error.message : "Ortak kayıt alanına bağlanılamadı");
     }
   }
-  useEffect(() => { if (showFullStudio) sendStudioSync(); }, [showFullStudio, selectedId, roastDate, bestBefore, lotValue, certificateValue]);
+  useEffect(() => {
+    if (!showFullStudio || !studioReady) return;
+    studioFrameRef.current?.contentWindow?.postMessage(
+      {channel:"FORCOFFEE_LABEL_STUDIO",type:"PRODUCT_CONTEXT_UPDATED",payload:studioSyncPayload},
+      "https://project-setup-finch.lovable.app"
+    );
+  }, [showFullStudio, studioReady, selectedId, roastDate, bestBefore, lotValue, certificateValue]);
   useEffect(() => {
     const onStudioMessage = (event: MessageEvent) => {
       if (event.origin !== "https://project-setup-finch.lovable.app" || event.source !== studioFrameRef.current?.contentWindow) return;
       const message = event.data;
       if (!message || message.channel !== "FORCOFFEE_LABEL_STUDIO" || typeof message.type !== "string") return;
-      if (message.type === "STUDIO_READY") { setStudioSyncStatus("Stüdyo bağlı"); sendStudioSync(); return; }
+      if (message.type === "STUDIO_READY") { setStudioReady(true); setStudioSyncStatus("Stüdyo bağlı"); sendStudioSync(); return; }
       if (message.type === "SYNC_ACK") { setStudioSyncStatus("Ürün ve şablon verileri alındı"); return; }
       if (message.type === "SYNC_ERROR") { setStudioSyncStatus(message.payload?.message || "Stüdyo senkronizasyon hatası"); return; }
       if (message.type === "STUDIO_STATE_UPDATED" && message.payload?.state) {
@@ -571,7 +578,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
         </div>
         <div className="passportActions"><button onClick={()=>printPassports(false)}><Printer size={16}/> PDF / Yazdır</button><button onClick={()=>product&&downloadPassportPng(product)}><FileDown size={16}/> PNG · 600 DPI indir</button><button onClick={()=>printPassports(true)} disabled={!products.length}>Tüm ürün pasaportlarını yazdır</button></div>
         <div className="fullStudioLaunch"><div><b>Gelişmiş Etiket Tasarım Stüdyosu</b><small>Katmanlar, sürükle-bırak, görsel kütüphanesi, şablonlar ve çok sayfalı A4 baskı.</small><small className="studioSyncStatus">Senkronizasyon: {studioSyncStatus}</small></div><button onClick={()=>setShowFullStudio(v=>!v)}>{showFullStudio?"Stüdyoyu kapat":"Stüdyoyu bu panelde aç"}</button><a href="https://project-setup-finch.lovable.app/" target="_blank" rel="noreferrer">Ayrı pencerede aç ↗</a></div>
-        {showFullStudio&&<div className="fullStudioFrame"><iframe ref={studioFrameRef} title="For Coffee gelişmiş etiket tasarım stüdyosu" src="https://project-setup-finch.lovable.app/" allow="clipboard-read; clipboard-write; fullscreen" loading="lazy" onLoad={sendStudioSync}/><p>Gömülü ekran açılmazsa <a href="https://project-setup-finch.lovable.app/" target="_blank" rel="noreferrer">gelişmiş stüdyoyu ayrı pencerede açın.</a></p></div>}
+        {showFullStudio&&<div className="fullStudioFrame"><iframe ref={studioFrameRef} title="For Coffee gelişmiş etiket tasarım stüdyosu" src="https://project-setup-finch.lovable.app/" allow="clipboard-read; clipboard-write; fullscreen" loading="lazy"/><p>Gömülü ekran açılmazsa <a href="https://project-setup-finch.lovable.app/" target="_blank" rel="noreferrer">gelişmiş stüdyoyu ayrı pencerede açın.</a></p></div>}
       </div>:<div className="passportEmpty">Ürün pasaportunu görüntülemek için ürün kataloğunu yükleyin.</div>}
     </div>
   </section>;
