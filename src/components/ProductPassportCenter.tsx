@@ -443,9 +443,16 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       }
       if (message.type === "MEDIA_FILE_UPSERT" && message.payload?.item && message.payload?.blob instanceof Blob) {
         const {item,blob}=message.payload;
-        fetch("/api/studio-sync/media", {method:"POST",credentials:"same-origin",headers:{"Content-Type":item.type,"x-media-id":item.id,"x-media-name":item.name,"x-media-width":String(item.width||0),"x-media-height":String(item.height||0)},body:blob})
-          .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Görsel kaydedilemedi");setStudioSyncStatus("Görsel kütüphanesi senkronize edildi")})
-          .catch(e=>setStudioSyncStatus(e instanceof Error?e.message:"Görsel senkronize edilemedi"));
+        (async()=>{
+          const signResponse=await fetch("/api/studio-sync/media/sign",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,type:item.type})});
+          const signed=await signResponse.json();
+          if(!signResponse.ok) throw new Error(signed.error||"Güvenli görsel bağlantısı oluşturulamadı");
+          const upload=await fetch(signed.uploadUrl,{method:"PUT",headers:{"Content-Type":item.type,"x-upsert":"true"},body:blob});
+          if(!upload.ok) throw new Error("Görsel ortak depoya yüklenemedi");
+          const meta=await fetch("/api/studio-sync/media",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,name:item.name,type:item.type,size:item.size,width:item.width,height:item.height})});
+          if(!meta.ok) throw new Error("Görsel bilgileri kaydedilemedi");
+          setStudioSyncStatus("Görsel kütüphanesi güvenli depoya senkronize edildi");
+        })().catch(e=>setStudioSyncStatus(e instanceof Error?e.message:"Görsel senkronize edilemedi"));
         return;
       }
       if (message.type === "MEDIA_FILE_DELETE" && message.payload?.id) {
