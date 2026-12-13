@@ -343,8 +343,8 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                 <p className="text-xs text-muted-foreground">Ön etiket görselinin üzerindeki yazılar resmin parçasıdır; değiştirmek için Görseller'den yeni görsel yükleyip "Ürün görseli yap" deyin.</p>
                 <div className="grid grid-cols-2 gap-2">
                   <label className={lbl}>Kavurma tarihi<input type="date" className={inp} value={product.roast} onChange={(e) => s.updateProduct(product.info.slug, { roast: e.target.value })} /></label>
-                  <label className={lbl}>T.E.T.T.<input type="date" className={inp} value={product.tett} onChange={(e) => s.updateProduct(product.info.slug, { tett: e.target.value })} /></label>
-                  <Num label="Raf ömrü (ay)" value={product.shelfLifeMonths ?? 0} onChange={(v) => s.updateProduct(product.info.slug, { shelfLifeMonths: v })} />
+                  <label className={lbl}>T.E.T.T. · otomatik<input type="date" className={inp} value={product.tett} readOnly aria-readonly="true" /><span className="text-[10px] font-normal">Seçilen kavurma tarihinden 1 yıl sonrası.</span></label>
+                  <div className={lbl}><span>Raf ömrü</span><div className={`${inp} flex items-center`}>12 ay · sabit</div></div>
                   <label className={lbl}>Lot / Parti<input className={inp} value={product.lot} onChange={(e) => s.updateProduct(product.info.slug, { lot: e.target.value })} /></label>
                 </div>
                 <label className={lbl}>Sertifika<input className={inp} value={product.cert} onChange={(e) => s.updateProduct(product.info.slug, { cert: e.target.value })} /></label>
