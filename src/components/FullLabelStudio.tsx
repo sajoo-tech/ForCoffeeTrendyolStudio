@@ -366,7 +366,14 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                   <div><span className="text-muted-foreground">Ürün referansı</span><div className="break-all font-medium">{product.cert}</div></div>
                 </div>
                 <div><span className="text-muted-foreground">Menşei / Bölge</span><div>{product.info.origin} · {product.info.region || "Bölge belirtilmedi"}</div></div>
+                <div><span className="text-muted-foreground">Rakım</span><div>{product.info.altitude || "—"}</div></div>
                 <div><span className="text-muted-foreground">Çeşit / İşleme</span><div>{product.info.variety || "—"} · {product.info.process || "—"}</div></div>
+                <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/50 p-2">
+                  <div><span className="text-muted-foreground">Gövde</span><div className="font-semibold">{product.info.body || "—"}</div></div>
+                  <div><span className="text-muted-foreground">Asidite</span><div className="font-semibold">{product.info.acidity || "—"}</div></div>
+                  <div><span className="text-muted-foreground">Kavrum</span><div className="font-semibold">{product.info.roastLevel || "—"}</div></div>
+                </div>
+                <div><span className="text-muted-foreground">Dört tadım notu</span><ol className="list-decimal space-y-1 pl-5">{tasteLines(product.info).map((note, index) => <li key={index}>{note || "—"}</li>)}</ol></div>
                 <div><span className="text-muted-foreground">Öğütüm</span><div>{GRINDS.filter((g) => product.grinds.includes(g.key)).map((g) => g.label).join(", ") || "Seçilmedi"}</div></div>
               </div>
               <p className="text-xs text-muted-foreground">Kavurma tarihini ve diğer ürün bilgilerini “Ürün & Şablon” sekmesinden düzenleyin. T.E.T.T. kavurma tarihinden tam 12 ay sonrasına otomatik hesaplanır.</p>
