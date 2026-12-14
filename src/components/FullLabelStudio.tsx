@@ -13,7 +13,7 @@ import { FLAGS, ICONS } from "../label-studio/lib/graphics";
 import { TOKENS, TASTE_KEYS, autoSubtitle, subtitleOf, tasteLines } from "../label-studio/lib/tokens";
 import { GRINDS } from "../label-studio/data/products";
 import { ACCEPT_ATTR, } from "../label-studio/lib/media";
-import { missingImages } from "../label-studio/lib/images";
+import { missingImages, resolveSrc } from "../label-studio/lib/images";
 import { DPIS } from "../label-studio/lib/layout";
 import { renderSheet } from "../label-studio/lib/render";
 import { createPdf, deliverPdf, exportPdf, exportSheetPng, exportSinglePng, lowResWarnings, printSheet, sheetSlots, sheetPages } from "../label-studio/lib/export";
@@ -111,6 +111,11 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const missing = missingImages(design, product, s.mediaUrls);
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn(); } catch (e) { toast.error(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const filtered = products.filter((p) => p.info.name.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")));
+  const productThumbnail = (p: ProductState) => {
+    const catalogImages = (p.trendyol?.variants ?? []).flatMap((variant: any) => Array.isArray(variant.images) ? variant.images : []);
+    const catalogUrl = catalogImages.map((image: any) => typeof image === "string" ? image : image?.url ?? image?.imageUrl ?? image?.src).find((url: any) => typeof url === "string" && /^https?:\/\//i.test(url));
+    return catalogUrl || resolveSrc({ src: "product:front" }, p, s.mediaUrls);
+  };
   const submitVideo = async () => {
     const contentId = Number(videoContentId.trim());
     const title = videoTitle.trim() || product?.info.name || "";
@@ -163,8 +168,11 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
               const miss = missingImages(p.design, p, s.mediaUrls).length > 0;
               return (
                 <li key={p.info.slug}>
-                  <button onClick={() => { s.setTarget({ kind: "product", id: p.info.slug }); s.updatePrint({ main: p.info.slug }); setSel(null); }} className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm ${t.kind === "product" && t.id === p.info.slug ? "bg-sidebar text-sidebar-foreground" : "hover:bg-accent"}`}>
-                    <span className="truncate">{p.info.name}</span>
+                  <button onClick={() => { s.setTarget({ kind: "product", id: p.info.slug }); s.updatePrint({ main: p.info.slug }); setSel(null); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${t.kind === "product" && t.id === p.info.slug ? "bg-sidebar text-sidebar-foreground" : "hover:bg-accent"}`}>
+                    <span className="flex h-11 w-10 flex-none items-center justify-center overflow-hidden rounded-md border border-border bg-white">
+                      {productThumbnail(p) ? <img src={productThumbnail(p)} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Package className="h-5 w-5 text-muted-foreground" />}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{p.info.name}</span>
                     {miss && <span className="ml-1 rounded bg-destructive px-1 text-[10px] text-destructive-foreground">eksik</span>}
                   </button>
                 </li>
