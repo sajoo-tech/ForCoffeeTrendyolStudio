@@ -54,12 +54,13 @@ export function upgradeProductBackLabels(s: StudioState): StudioState {
       design: cloneDesign(sharedDesign),
       lot: p.lot?.trim() ? p.lot : row?.lot ?? "",
       cert: p.cert?.trim() ? p.cert : row?.cert ?? "",
+      updatedAt: Date.now(),
     }];
   }));
   const templates = s.templates.map((template) => template.id === "tpl-back"
-    ? { ...template, name: "Arka Etiket — Tek Sabit Pasaport Şablonu", design: cloneDesign(sharedDesign) }
+    ? { ...template, name: "Arka Etiket — Tek Sabit Pasaport Şablonu", design: cloneDesign(sharedDesign), updatedAt: Date.now() }
     : template);
-  return { ...s, products, templates };
+  return { ...s, products, templates, updatedAt: Date.now() };
 }
 
 export const defaultPrint = (main: string): PrintSettings => ({
