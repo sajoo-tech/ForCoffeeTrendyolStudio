@@ -6,7 +6,7 @@
     "acidity": "Orta",
     "aroma": "Karamel\nSütlü çikolata",
     "balance": "Fındık",
-    "finish": "Hafif meyvemsi asidite",
+    "finish": "Tatlı bitiş",
     "origin": "Kolombiya",
     "region": "Huila",
     "altitude": "1.400–1.900 m",
@@ -15,12 +15,17 @@
     "lot": "FC-LT-K7Q4M9",
     "cert": "FC-CR-8M2QX7",
     "roastLevel": "Orta",
-    "notes": "Karamel\nSütlü çikolata\nFındık\nHafif meyvemsi asidite",
+    "notes": "Karamel\nSütlü çikolata\nFındık\nTatlı bitiş",
     "levels": {
       "body": 3,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO01",
+    "taste1": "Karamel",
+    "taste2": "Sütlü çikolata",
+    "taste3": "Fındık",
+    "taste4": "Tatlı bitiş"
   },
   "costa-rica-tarrazu": {
     "name": "Costa Rica Tarrazú",
@@ -43,16 +48,21 @@
       "body": 4,
       "acidity": 4,
       "roast": 3
-    }
+    },
+    "code": "FC-SO10",
+    "taste1": "Karamel",
+    "taste2": "Kuru meyve",
+    "taste3": "Narenciye",
+    "taste4": "Badem"
   },
   "decaf-kafeinsiz-turk-kahvesi": {
     "name": "Decaf Kafeinsiz Türk Kahvesi",
     "category": "Special Blend",
     "body": "Dolgun",
     "acidity": "Düşük",
-    "aroma": "Yoğun aromatik\nKadifemsi köpük",
-    "balance": "Dolgun içim",
-    "finish": "Dengeli tatlılık",
+    "aroma": "Kakao\nKaramel",
+    "balance": "Fındık",
+    "finish": "Kadifemsi tatlılık",
     "origin": "Çoklu menşe",
     "region": "Farklı üretim bölgeleri",
     "altitude": "Bileşenlere göre değişir",
@@ -61,19 +71,24 @@
     "lot": "FC-LT-V9D3H6",
     "cert": "FC-CR-P6T1N8",
     "roastLevel": "Orta",
-    "notes": "Yoğun aromatik\nKadifemsi köpük\nDolgun içim\nDengeli tatlılık",
+    "notes": "Kakao\nKaramel\nFındık\nKadifemsi tatlılık",
     "levels": {
       "body": 4,
       "acidity": 2,
       "roast": 3
-    }
+    },
+    "code": "FC-KS13",
+    "taste1": "Kakao",
+    "taste2": "Karamel",
+    "taste3": "Fındık",
+    "taste4": "Kadifemsi tatlılık"
   },
   "ethiopian-sidamo": {
     "name": "Ethiopian Sidamo",
     "category": "Single Origin",
     "body": "Hafif – Orta",
     "acidity": "Canlı",
-    "aroma": "Çiçeksi\nMandalina / narenciye",
+    "aroma": "Çiçeksi\nMandalina",
     "balance": "Bal",
     "finish": "Şeftali",
     "origin": "Etiyopya",
@@ -84,12 +99,17 @@
     "lot": "FC-LT-B4N7Q2",
     "cert": "FC-CR-Y3H7B5",
     "roastLevel": "Orta",
-    "notes": "Çiçeksi\nMandalina / narenciye\nBal\nŞeftali",
+    "notes": "Çiçeksi\nMandalina\nBal\nŞeftali",
     "levels": {
       "body": 2,
       "acidity": 4,
       "roast": 3
-    }
+    },
+    "code": "FC-SO02",
+    "taste1": "Çiçeksi",
+    "taste2": "Mandalina",
+    "taste3": "Bal",
+    "taste4": "Şeftali"
   },
   "guatemala-antigua": {
     "name": "Guatemala Antigua",
@@ -97,7 +117,7 @@
     "body": "Dolgun",
     "acidity": "Orta",
     "aroma": "Sütlü çikolata\nKaramel",
-    "balance": "Portakal kabuğu",
+    "balance": "Portakal",
     "finish": "Kavrulmuş fındık",
     "origin": "Guatemala",
     "region": "Antigua Vadisi",
@@ -107,21 +127,26 @@
     "lot": "FC-LT-Z8F5W1",
     "cert": "FC-CR-D9W4R2",
     "roastLevel": "Orta",
-    "notes": "Sütlü çikolata\nKaramel\nPortakal kabuğu\nKavrulmuş fındık",
+    "notes": "Sütlü çikolata\nKaramel\nPortakal\nKavrulmuş fındık",
     "levels": {
       "body": 4,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO03",
+    "taste1": "Sütlü çikolata",
+    "taste2": "Karamel",
+    "taste3": "Portakal",
+    "taste4": "Kavrulmuş fındık"
   },
   "jamaica-blue-mountain": {
     "name": "Jamaica Blue Mountain – %100 Arabica",
     "category": "Single Origin",
     "body": "Orta",
     "acidity": "Düşük",
-    "aroma": "Çikolata\nFındık / kuruyemiş",
+    "aroma": "Çikolata\nFındık",
     "balance": "Hafif çiçeksi",
-    "finish": "Tatlı, krema hissi",
+    "finish": "Tatlı krema",
     "origin": "Jamaika",
     "region": "Blue Mountain (St. Andrew)",
     "altitude": "1.000–1.700 m",
@@ -130,12 +155,17 @@
     "lot": "FC-LT-M3J9C7",
     "cert": "FC-CR-K5C8M1",
     "roastLevel": "Orta",
-    "notes": "Çikolata\nFındık / kuruyemiş\nHafif çiçeksi\nTatlı, krema hissi",
+    "notes": "Çikolata\nFındık\nHafif çiçeksi\nTatlı krema",
     "levels": {
       "body": 3,
       "acidity": 2,
       "roast": 3
-    }
+    },
+    "code": "FC-SO04",
+    "taste1": "Çikolata",
+    "taste2": "Fındık",
+    "taste3": "Hafif çiçeksi",
+    "taste4": "Tatlı krema"
   },
   "kenya-aa": {
     "name": "Kenya AA",
@@ -158,16 +188,21 @@
       "body": 3,
       "acidity": 5,
       "roast": 3
-    }
+    },
+    "code": "FC-SO05",
+    "taste1": "Siyah frenk üzümü",
+    "taste2": "Kırmızı meyve",
+    "taste3": "Greyfurt",
+    "taste4": "Şekerli tatlılık"
   },
   "moka-pot-blend": {
     "name": "Moka Pot Blend – Italian Style Espresso Harmanı",
     "category": "Special Blend",
     "body": "Dolgun",
     "acidity": "Düşük",
-    "aroma": "Bitter kakao\nKaramel",
+    "aroma": "Acı kakao\nKaramel",
     "balance": "Kavrulmuş fındık",
-    "finish": "Hafif meyvemsi",
+    "finish": "Hafif odunsu",
     "origin": "Kolombiya, Guatemala, Kenya",
     "region": "Huila / Antigua / Kirinyaga",
     "altitude": "1.400–1.900 m (bileşenlere göre)",
@@ -176,12 +211,17 @@
     "lot": "FC-LT-H5P1T9",
     "cert": "FC-CR-N4X6P3",
     "roastLevel": "Orta – Koyu",
-    "notes": "Bitter kakao\nKaramel\nKavrulmuş fındık\nHafif meyvemsi",
+    "notes": "Acı kakao\nKaramel\nKavrulmuş fındık\nHafif odunsu",
     "levels": {
       "body": 4,
       "acidity": 2,
       "roast": 4
-    }
+    },
+    "code": "FC-HR10",
+    "taste1": "Acı kakao",
+    "taste2": "Karamel",
+    "taste3": "Kavrulmuş fındık",
+    "taste4": "Hafif odunsu"
   },
   "nicaragua-gold": {
     "name": "Nicaragua Gold",
@@ -204,7 +244,12 @@
       "body": 3,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO06",
+    "taste1": "Yasemin",
+    "taste2": "Narenciye",
+    "taste3": "Karamel",
+    "taste4": "Fındık"
   },
   "peru-ecoforest": {
     "name": "Peru Ecoforest",
@@ -213,7 +258,7 @@
     "acidity": "Orta",
     "aroma": "Portakal\nCeviz",
     "balance": "Kakao",
-    "finish": "Kadifemsi gövde",
+    "finish": "Yumuşak tatlılık",
     "origin": "Peru",
     "region": "Jaén, Cajamarca (Ecoforest Kooperatifi)",
     "altitude": "1.400–1.800 m",
@@ -222,12 +267,17 @@
     "lot": "FC-LT-Q3G7V5",
     "cert": "FC-CR-R2J9D6",
     "roastLevel": "Orta",
-    "notes": "Portakal\nCeviz\nKakao\nKadifemsi gövde",
+    "notes": "Portakal\nCeviz\nKakao\nYumuşak tatlılık",
     "levels": {
       "body": 3,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO11",
+    "taste1": "Portakal",
+    "taste2": "Ceviz",
+    "taste3": "Kakao",
+    "taste4": "Yumuşak tatlılık"
   },
   "peru-organic-decaf": {
     "name": "Peru Organic Decaf",
@@ -236,7 +286,7 @@
     "acidity": "Düşük",
     "aroma": "Kakao\nHafif karamel",
     "balance": "Yumuşak kuruyemiş",
-    "finish": "Temiz, yumuşak içim",
+    "finish": "Temiz bitiş",
     "origin": "Peru",
     "region": "Peru Andları (yüksek rakımlı bölgeler)",
     "altitude": "1.200–1.800 m (Peru geneli)",
@@ -245,19 +295,24 @@
     "lot": "FC-LT-N9R2B6",
     "cert": "FC-CR-W7M3K4",
     "roastLevel": "Orta",
-    "notes": "Kakao\nHafif karamel\nYumuşak kuruyemiş\nTemiz, yumuşak içim",
+    "notes": "Kakao\nHafif karamel\nYumuşak kuruyemiş\nTemiz bitiş",
     "levels": {
       "body": 3,
       "acidity": 2,
       "roast": 3
-    }
+    },
+    "code": "FC-KS14",
+    "taste1": "Kakao",
+    "taste2": "Hafif karamel",
+    "taste3": "Yumuşak kuruyemiş",
+    "taste4": "Temiz bitiş"
   },
   "peru-papagayo-grade-1": {
     "name": "Peru Papagayo Grade 1",
     "category": "Single Origin",
     "body": "Orta",
     "acidity": "Orta",
-    "aroma": "Tatlılık\nMeyvemsi notalar",
+    "aroma": "Tatlılık\nOdunsu",
     "balance": "Fındık",
     "finish": "Vanilya",
     "origin": "Peru",
@@ -268,12 +323,17 @@
     "lot": "FC-LT-X4K8D1",
     "cert": "FC-CR-5Q8T1Y",
     "roastLevel": "Orta",
-    "notes": "Tatlılık\nMeyvemsi notalar\nFındık\nVanilya",
+    "notes": "Tatlılık\nOdunsu\nFındık\nVanilya",
     "levels": {
       "body": 3,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO07",
+    "taste1": "Tatlılık",
+    "taste2": "Odunsu",
+    "taste3": "Fındık",
+    "taste4": "Vanilya"
   },
   "special-espresso-blend": {
     "name": "Special Espresso Blend",
@@ -282,7 +342,7 @@
     "acidity": "Orta",
     "aroma": "Çikolata\nKaramel",
     "balance": "Hafif fındık",
-    "finish": "Orta asidite dengesi",
+    "finish": "Tatlı bitiş",
     "origin": "Guatemala, Kolombiya, Kosta Rika",
     "region": "Antigua / Huila / Tarrazú",
     "altitude": "1.200–1.900 m (bileşenlere göre)",
@@ -291,12 +351,17 @@
     "lot": "FC-LT-F7M3P9",
     "cert": "FC-CR-C3P6Z9",
     "roastLevel": "Orta – Koyu",
-    "notes": "Çikolata\nKaramel\nHafif fındık\nOrta asidite dengesi",
+    "notes": "Çikolata\nKaramel\nHafif fındık\nTatlı bitiş",
     "levels": {
       "body": 4,
       "acidity": 3,
       "roast": 4
-    }
+    },
+    "code": "FC-HR11",
+    "taste1": "Çikolata",
+    "taste2": "Karamel",
+    "taste3": "Hafif fındık",
+    "taste4": "Tatlı bitiş"
   },
   "special-filter-blend": {
     "name": "Special Filter Blend",
@@ -319,16 +384,21 @@
       "body": 3,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-HR12",
+    "taste1": "Kırmızı meyve",
+    "taste2": "Çikolata",
+    "taste3": "Karamel",
+    "taste4": "Yumuşak içim"
   },
   "sumatra-blue-batak": {
     "name": "Sumatra Blue Batak",
     "category": "Single Origin",
     "body": "Çok Dolgun",
     "acidity": "Düşük",
-    "aroma": "Bitter çikolata\nToprak / sedir",
-    "balance": "Baharat",
-    "finish": "Yoğun, tatlı bitiş",
+    "aroma": "Acı çikolata\nToprak",
+    "balance": "Sedir",
+    "finish": "Baharat",
     "origin": "Endonezya",
     "region": "Kuzey Sumatra (Lintong)",
     "altitude": "1.100–1.700 m",
@@ -337,12 +407,17 @@
     "lot": "FC-LT-J8Q5Z3",
     "cert": "FC-CR-9D4LQ8",
     "roastLevel": "Orta",
-    "notes": "Bitter çikolata\nToprak / sedir\nBaharat\nYoğun, tatlı bitiş",
+    "notes": "Acı çikolata\nToprak\nSedir\nBaharat",
     "levels": {
       "body": 5,
       "acidity": 2,
       "roast": 3
-    }
+    },
+    "code": "FC-SO08",
+    "taste1": "Acı çikolata",
+    "taste2": "Toprak",
+    "taste3": "Sedir",
+    "taste4": "Baharat"
   },
   "uganda-bigusi": {
     "name": "Uganda Bigusi",
@@ -365,7 +440,12 @@
       "body": 4,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO09",
+    "taste1": "Kakao",
+    "taste2": "Bitter çikolata",
+    "taste3": "Hafif narenciye",
+    "taste4": "Kavrulmuş fındık"
   },
   "honduras": {
     "category": "Single Origin",
@@ -388,7 +468,12 @@
       "body": 3,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO12",
+    "taste1": "Sütlü çikolata",
+    "taste2": "Bal",
+    "taste3": "Karamel",
+    "taste4": "Ceviz"
   },
   "espresso-african-gold": {
     "category": "Harman",
@@ -403,15 +488,20 @@
     "body": "5/5",
     "acidity": "4/5",
     "roastLevel": "Koyu Kavrum (Dark Roast)",
-    "notes": "Çikolata\nKaramel\nFındıksı\nCanlı ve parlak asidite",
+    "notes": "Çikolata\nKaramel\nFındık\nCanlı parlak asidite",
     "aroma": "Çikolata\nKaramel",
-    "balance": "Fındıksı",
-    "finish": "Canlı ve parlak asidite",
+    "balance": "Fındık",
+    "finish": "Canlı parlak asidite",
     "levels": {
       "body": 5,
       "acidity": 4,
       "roast": 4
-    }
+    },
+    "code": "FC-HR13",
+    "taste1": "Çikolata",
+    "taste2": "Karamel",
+    "taste3": "Fındık",
+    "taste4": "Canlı parlak asidite"
   },
   "kolombiya-huila": {
     "category": "Single Origin",
@@ -434,6 +524,11 @@
       "body": 4,
       "acidity": 3,
       "roast": 3
-    }
+    },
+    "code": "FC-SO13",
+    "taste1": "Çikolata",
+    "taste2": "Karamel",
+    "taste3": "Kırmızı elma",
+    "taste4": "Fındık"
   }
 }
