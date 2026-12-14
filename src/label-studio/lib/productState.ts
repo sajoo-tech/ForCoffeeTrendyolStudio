@@ -95,6 +95,29 @@ export function upgradeProductPassport(s: StudioState): StudioState {
   return { ...s, products, templates, updatedAt: Date.now() };
 }
 
+/** One-time workbook migration: apply all supplied tasting notes and the completed product passport data to every saved product. */
+export function upgradeWorkbookPassportData(s: StudioState): StudioState {
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
+    const row = productSheet[slug as keyof typeof productSheet];
+    if (!row) return [slug, p];
+    const { lot: _lot, cert: _cert, levels, ...info } = row;
+    const identifiers = passportIdentifiers(slug);
+    return [slug, {
+      ...p,
+      info: { ...p.info, ...info },
+      levels: levels ? { ...p.levels, ...levels } : p.levels,
+      lot: identifiers.lot,
+      cert: identifiers.cert,
+      shelfLifeMonths: 12,
+      tettManual: false,
+      tett: addMonths(p.roast, 12),
+      templateId: "tpl-back",
+      updatedAt: Date.now(),
+    }];
+  }));
+  return { ...s, products, updatedAt: Date.now() };
+}
+
 export const defaultPrint = (main: string): PrintSettings => ({
   layout: "4",
   customW: 70,
