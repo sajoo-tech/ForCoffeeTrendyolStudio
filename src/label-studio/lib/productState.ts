@@ -9,7 +9,7 @@ export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partia
 
 /** Stable, product-specific internal references. The full slug prevents collisions between catalogue items. */
 export function passportIdentifiers(slug: string) {
-  const key = slug.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const key = slug.toUpperCase(); // Keep the exact unique slug; do not normalize distinct slugs into the same code.
   return { lot: `FC-LT-${key}`, cert: `FC-CR-${key}` };
 }
 
