@@ -1,8 +1,8 @@
 import type { PrintSettings, ProductInfo, ProductState, StudioState, Template } from "../types";
 import { addMonths } from "./dates";
-import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight, productBackDesign } from "./design";
+import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight } from "./design";
 import { randomLevels } from "./levels";
-import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../data/products";
+import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "../data/products";
 import productSheet from "../data/productSheet.json";
 
 export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partial<ProductInfo> };
@@ -38,25 +38,28 @@ export function newProductState(info: ProductInfo, _shelfLife: number | null = 1
 
 export const PRODUCT_BACK_TEMPLATE_ID = "tpl-product-back";
 
-function productBackFor(slug: string): Pick<ProductState, "templateId" | "design"> {
-  const url = PRODUCT_BACK_URLS[slug];
-  return url ? { templateId: PRODUCT_BACK_TEMPLATE_ID, design: productBackDesign(url) } : { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
+function productBackFor(_slug: string): Pick<ProductState, "templateId" | "design"> {
+  // Every coffee uses the same locked back-label artwork. Product fields are rendered from its own ProductInfo.
+  return { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
 }
 
-/** Refresh every catalog product to the current back-label system and fill missing batch/certificate references. */
+/** Migrate every coffee to one shared fixed passport artwork; preserve each product's own data and production fields. */
 export function upgradeProductBackLabels(s: StudioState): StudioState {
-  const products = { ...s.products };
-  for (const [slug, p] of Object.entries(products)) {
+  const sharedDesign = backLabelDesign(BACK_TEMPLATE_URL);
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
     const row = productSheet[slug as keyof typeof productSheet];
-    const back = productBackFor(slug);
-    products[slug] = {
+    return [slug, {
       ...p,
-      ...back,
+      templateId: "tpl-back",
+      design: cloneDesign(sharedDesign),
       lot: p.lot?.trim() ? p.lot : row?.lot ?? "",
       cert: p.cert?.trim() ? p.cert : row?.cert ?? "",
-    };
-  }
-  return { ...s, products };
+    }];
+  }));
+  const templates = s.templates.map((template) => template.id === "tpl-back"
+    ? { ...template, name: "Arka Etiket — Tek Sabit Pasaport Şablonu", design: cloneDesign(sharedDesign) }
+    : template);
+  return { ...s, products, templates };
 }
 
 export const defaultPrint = (main: string): PrintSettings => ({
