@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, CalendarDays, FileBadge, FileDown, Printer, Search } from "lucide-react";
 
-type Product = { groupId: string; title: string; variants?: any[]; images?: any[]; [key: string]: any };
-const productImageUrl = (p: Product) => { const candidates=[...(Array.isArray(p.images)?p.images:[]),...(Array.isArray(p.variants)?p.variants.flatMap((v:any)=>Array.isArray(v.images)?v.images:[]):[])]; const first=candidates.map((x:any)=>typeof x==="string"?x:x?.url??x?.imageUrl??x?.src??x?.image?.url).find((x:any)=>typeof x==="string"&&/^https?:\/\//i.test(x)); return first||""; };
+type Product = { groupId: string; title: string; variants?: any[]; [key: string]: any };
 type Props = { products: Product[]; onLoadProducts: () => void; busy?: boolean };
 
 const fmt = (iso: string) => {
@@ -373,7 +372,6 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   const [roastDates,setRoastDates] = useState<Record<string,string>>({});
   const [passportCodes,setPassportCodes] = useState<Record<string,{lot:string;certificate:string}>>({});
   const product = products.find(p=>p.groupId===selected) || products[0];
-  const selectedImage = product ? productImageUrl(product) : "";
   const selectedId = product?.groupId || "";
   const [loaded,setLoaded] = useState(false);
   useEffect(()=>{
@@ -503,7 +501,6 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     const data=getPassportData(p);
     const lot=passportCodes[p.groupId]?.lot ?? data.lot;
     const cert=passportCodes[p.groupId]?.certificate ?? data.certificate;
-      const imageUrl=productImageUrl(p);
     const date=roastDates[p.groupId]||"";
     const expiry=addOneYear(date);
     const w=2126,h=3307,canvas=document.createElement("canvas");
@@ -535,8 +532,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     box(105,2580,1915,430,"SAKLAMA KOŞULLARI");
     wrap("Serin, kuru ve güneş ışığından uzak bir ortamda saklayınız. Nem, sıcak ve hava temasından koruyunuz; buzdolabında saklamayınız. Kullanım sonrası ambalajı sıkıca kapatınız.",160,2730,1800,34,50);
     txt("www.forcoffeetr.com   |   @forcoffeetr   |   GRADE ONE QUALITY",w/2,2960,32,true,gold,"center");
-    const exportPng=()=>canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="for-coffee-"+normalizeName(shortName(p.title)).replace(/ /g,"-")+"-passport-600dpi.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},"image/png");
-    if(imageUrl){const photo=new Image();photo.crossOrigin="anonymous";photo.onload=()=>{try{ctx.drawImage(photo,1580,80,360,360);}catch{}exportPng();};photo.onerror=exportPng;photo.src=imageUrl;}else exportPng();
+    canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="for-coffee-"+normalizeName(shortName(p.title)).replace(/ /g,"-")+"-passport-600dpi.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},"image/png");
   }
   function printPassports(all=false) {
     const list = all ? products : product ? [product] : [];
@@ -554,8 +550,8 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
       const lot=passportCodes[p.groupId]?.lot ?? data.lot;
       const cert=passportCodes[p.groupId]?.certificate ?? data.certificate;
       return `<article class="passport">
-        <header><div class="seal seal-left">✦<small>ULUSLARARASI<br/>KALİTE BELGESİ</small></div><div class="brand"><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div><div class="seal seal-right">♧<small>%100 DOĞAL<br/>İÇERİK</small></div></header>
-        <div class="productHeading">${imageUrl?`<img class="productPhoto" src="${safe(imageUrl)}" alt="${safe(p.title)}"/>`:""}<h1>${safe(shortName(p.title))}</h1></div><div class="subtitle">SPECIALTY COFFEE · GRADE ONE QUALITY · PRODUCT CODE ${safe(data.code)}</div>
+        <header><div class="brand"><div class="mark">FC</div><div><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div></div><div class="seal">✦<small>FOR COFFEE<br/>QUALITY</small></div></header>
+        <h1>${safe(shortName(p.title))}</h1><div class="subtitle">SPECIALTY COFFEE · GRADE ONE QUALITY · PRODUCT CODE ${safe(data.code)}</div>
         <div class="two"><section class="taste"><h2>TAT PROFİLİ</h2><div class="tasteBody flavorGrid">${splitFlavorNotes(flavor).map(note=>`<div class="flavorItem"><span>${flavorIcon(note)}</span><b>${safe(note)}</b></div>`).join("")}</div></section><section class="origin"><h2>MENŞEİ BİLGİLERİ</h2>${rows.map(([k,v])=>`<p><b>${k}</b><span>:</span><strong>${safe(v||"Bilgi eklenmemiş")}</strong></p>`).join("")}</section></div>
         <section class="ratings">${ratings.map(([k,v])=>`<div><b>${k}</b><strong class="ratingDots">${ratingDots(v)}</strong><small>${safe(v||"—")}</small></div>`).join("")}</section>
         <section class="grind"><h2>ÖĞÜTÜLME SEÇİMİ</h2><p>${safe(grind||"Çekirdek / Espresso / Moka Pot / Filtre / French Press")}</p></section>
@@ -566,7 +562,7 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
     }).join("");
     popup.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>For Coffee · Ürün Pasaportu</title><style>
       @page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#17191d}.passport{width:194mm;min-height:280mm;border:1.2px solid #1c2228;border-radius:5mm;padding:7mm;margin:0 auto 8mm;display:flex;flex-direction:column;gap:4mm;break-after:page}.passport:last-child{break-after:auto}
-      header{display:grid;grid-template-columns:30mm 1fr 30mm;align-items:start;gap:4mm;min-height:32mm}.brand{display:grid;justify-items:center;align-content:center;gap:1mm;padding-top:4mm}.brand b{font:900 26pt Arial;letter-spacing:1px;display:block;color:#080808}.brand small{font:700 7pt Arial;letter-spacing:2px;display:block;border-top:1px solid #aaa;padding-top:1mm}.seal{width:27mm;height:32mm;border:2px double #b49a62;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);display:grid;place-content:center;text-align:center;color:#9c7d42;font-size:17pt}.seal-left{border-radius:2mm 2mm 8mm 8mm}.seal-right{justify-self:end;border-radius:2mm 2mm 8mm 8mm}.seal small{font:bold 5pt Arial;line-height:1.3}h1{text-align:center;font:bold 23pt Georgia;margin:0;text-transform:uppercase}.productHeading{display:flex;align-items:center;justify-content:center;gap:5mm;min-height:24mm}.productPhoto{width:22mm;height:25mm;object-fit:contain;border-radius:2mm}.subtitle{text-align:center;color:#997c45;font:bold 8pt Arial;letter-spacing:2px;margin-top:-3mm}
+      header{display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:4mm}.mark{width:17mm;height:17mm;border:1px solid #b49a62;border-radius:3mm;display:grid;place-items:center;font:bold 18pt Arial;color:#a4874f}.brand b{font:900 22pt Arial;letter-spacing:1px;display:block}.brand small{font:700 7pt Arial;letter-spacing:2px;display:block;border-top:1px solid #aaa;padding-top:1mm}.seal{width:23mm;height:23mm;border:2px double #b49a62;border-radius:50%;display:grid;place-content:center;text-align:center;color:#9c7d42;font-size:17pt}.seal small{font:bold 5pt Arial;line-height:1.3}h1{text-align:center;font:bold 25pt Georgia;margin:0;text-transform:uppercase}.subtitle{text-align:center;color:#997c45;font:bold 8pt Arial;letter-spacing:2px;margin-top:-3mm}
       .flavorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm;padding:4mm!important;align-content:center}.flavorItem{display:grid;justify-items:center;align-content:center;gap:1mm;text-align:center;min-width:0}.flavorGlyph{width:10mm;height:10mm}.flavorItem b{font-size:8pt;line-height:1.2}.ratingDots{font:700 12pt Arial;letter-spacing:2px;color:#b18d4e}.ratings small{font:8pt Arial;color:#666}
       .two{display:grid;grid-template-columns:.8fr 1.2fr;gap:4mm}.two section{border:1.5px solid #b49a62;border-radius:5mm;overflow:hidden;min-height:49mm}.two h2,.grind h2,.storage h2{margin:0;background:#26343c;color:#fff;text-align:center;padding:2.5mm;font:bold 11pt Arial;letter-spacing:.5px}.tasteBody{padding:7mm;font-size:13pt;line-height:1.5;min-height:35mm}.origin p{display:grid;grid-template-columns:29mm 5mm 1fr;gap:2mm;margin:0;padding:2mm 4mm;border-bottom:1px solid #ddd;font-size:11pt}.origin p:last-child{border:0}.origin strong{font-weight:600}
       .ratings{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #20252a;border-radius:4mm;padding:4mm}.ratings div{text-align:center;border-right:1px solid #bbb;display:grid;gap:2mm}.ratings div:last-child{border:0}.ratings b{font-size:11pt}.ratings strong{font:700 10pt Arial;color:#997c45}
@@ -578,12 +574,12 @@ export default function ProductPassportCenter({ products, onLoadProducts, busy =
   }
   return <section className="passportCenter">
     <div className="passportLayout">
-      <aside className="passportList"><h3>Ürün kataloğu</h3><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Kahve ara…"/></label>{filtered.map(p=><button key={p.groupId} className={(selectedId===p.groupId)?"active":""} onClick={()=>setSelected(p.groupId)}>{productImageUrl(p)?<img className="passportProductThumb" src={productImageUrl(p)} alt="" loading="lazy"/>:<span className="passportProductThumb passportProductThumbEmpty">FC</span>}<span>{shortName(p.title)}</span></button>)}{!filtered.length&&<p>Ürün bulunamadı.</p>}</aside>
+      <aside className="passportList"><h3>Ürün kataloğu</h3><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Kahve ara…"/></label>{filtered.map(p=><button key={p.groupId} className={(selectedId===p.groupId)?"active":""} onClick={()=>setSelected(p.groupId)}>{shortName(p.title)}</button>)}{!filtered.length&&<p>Ürün bulunamadı.</p>}</aside>
       {product&&profile?<div className="passportEditor">
         <div className="passportEditorHead"><div><small>SEÇİLİ ÜRÜN · {profile.code}</small><h3>{shortName(product.title)}</h3></div><span><BadgeCheck size={15}/> Ürüne özel kodlar atandı</span></div>
         <div className="roastControl"><label><CalendarDays size={17}/> Roast Date <input type="date" value={roastDate} onChange={e=>updateDate(e.target.value)}/></label><div><small>BEST BEFORE · T.E.T.T.</small><b>{bestBefore?fmt(bestBefore):"Roast Date seçildiğinde hesaplanır"}</b><span>Roast Date + 1 takvim yılı</span></div></div>
         <div className="passportCodeFields"><label>Lot / Batch numarası<input value={lotValue} onChange={e=>setPassportCodes(s=>({...s,[selectedId]:{lot:e.target.value,certificate:certificateValue}}))} placeholder="Lot numarası"/></label><label>Sertifika numarası<input value={certificateValue} onChange={e=>setPassportCodes(s=>({...s,[selectedId]:{lot:lotValue,certificate:e.target.value}}))} placeholder="Sertifika numarası"/></label></div>
-        <div className="passportPreview"><div className="passportTop"><div className="passportCertificate">✦<small>ULUSLARARASI<br/>KALİTE BELGESİ</small></div><div className="passportLogo"><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div><div className="passportNatural">♧<small>%100<br/>DOĞAL İÇERİK</small></div></div><div className="passportProductHeading">{selectedImage&&<img src={selectedImage} alt={product.title}/>}<h2>{shortName(product.title)}</h2></div><p className="passportSub">SPECIALTY COFFEE · GRADE ONE QUALITY · PRODUCT CODE {profile.code}</p>
+        <div className="passportPreview"><div className="passportLogo"><b>FOR COFFEE</b><small>COFFEE ROASTING ACADEMY</small></div><div className="passportBadge">✦<small>INTERNAL QC<br/>PASSPORT</small></div><h2>{shortName(product.title)}</h2><p className="passportSub">SPECIALTY COFFEE · GRADE ONE QUALITY · PRODUCT CODE {profile.code}</p>
           <div className="passportInfo"><section><h4>TAT PROFİLİ</h4><div className="passportFlavorGrid">{splitFlavorNotes(profile.tasting).map((note,i)=><div className="passportFlavorItem" key={i}><span dangerouslySetInnerHTML={{__html:flavorIcon(note)}}/><b>{note}</b></div>)}</div></section><section><h4>MENŞEİ BİLGİLERİ</h4>{[["Ülke",profile.origin],["Bölge",profile.region],["Rakım",profile.altitude],["Çeşit",profile.variety],["Yöntem",profile.process]].map(([k,v])=><p key={k}><b>{k}</b><span>:</span>{v||"—"}</p>)}</section></div>
           <div className="passportRatings">{[["GÖVDE",profile.body],["ASİDİTE",profile.acidity],["KAVRUM",profile.roast]].map(([k,v])=><div key={k}><b>{k}</b><strong className="ratingDots">{ratingDots(v)}</strong><small>{v||"—"}</small></div>)}</div>
           <div className="passportGrind"><b>ÖĞÜTÜLME SEÇİMİ</b><span>{profile.grind||"Çekirdek · Espresso · Moka Pot · Filtre · French Press"}</span></div>
