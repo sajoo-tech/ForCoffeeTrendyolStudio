@@ -65,7 +65,7 @@ function Num({ label, value, onChange, step = 1 }: { label: string; value: numbe
 export default function FullLabelStudio({ initialTab = "design" }: { initialTab?: "design" | "print" }) {
   const s = useStudio();
   const products = useProducts();
-  const [tab, setTab] = useState<"design" | "product" | "media" | "print" | "video">(initialTab);
+  const [tab, setTab] = useState<"design" | "passport" | "product" | "media" | "print" | "video">(initialTab);
   const [sel, setSel] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -151,7 +151,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
         <div className="leading-tight"><div className="font-display text-lg font-bold tracking-wide">FOR COFFEE</div><div className="text-[10px] tracking-[0.25em] text-sidebar-primary">ETİKET STÜDYOSU</div></div>
         <nav className="ml-auto flex flex-wrap gap-1">
           
-          {([["design", "Tasarım"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"], ["video", "Ürün Videosu"]] as const).map(([k, l]) => (
+          {([["design", "Tasarım"], ["passport", "Pasaport"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"], ["video", "Ürün Videosu"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
           ))}
         </nav>
@@ -168,7 +168,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
               const miss = missingImages(p.design, p, s.mediaUrls).length > 0;
               return (
                 <li key={p.info.slug}>
-                  <button onClick={() => { s.setTarget({ kind: "product", id: p.info.slug }); s.updatePrint({ main: p.info.slug }); setSel(null); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${t.kind === "product" && t.id === p.info.slug ? "bg-sidebar text-sidebar-foreground" : "hover:bg-accent"}`}>
+                  <button onClick={() => { s.setTarget({ kind: "product", id: p.info.slug }); s.updatePrint({ main: p.info.slug }); setSel(null); setTab("passport"); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${t.kind === "product" && t.id === p.info.slug ? "bg-sidebar text-sidebar-foreground" : "hover:bg-accent"}`}>
                     <span className="flex h-11 w-10 flex-none items-center justify-center overflow-hidden rounded-md border border-border bg-white">
                       {productThumbnail(p) ? <img src={productThumbnail(p)} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Package className="h-5 w-5 text-muted-foreground" />}
                     </span>
@@ -351,6 +351,34 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                 </div>
               )}
             </>
+          )}
+
+          {tab === "passport" && product && (
+            <div className={`${card} space-y-3`}>
+              <h3 className="font-display font-semibold">Sabit ürün pasaportu</h3>
+              <p className="text-sm text-muted-foreground">Bu şablon tüm kahvelerde aynıdır. Ürün seçildiğinde menşei, tat profili, öğütüm ve üretim bilgileri seçili üründen otomatik doldurulur.</p>
+              <div className="space-y-2 text-sm">
+                <div><span className="text-muted-foreground">Ürün</span><div className="font-semibold">{product.info.name}</div></div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div><span className="text-muted-foreground">Kavurma tarihi</span><div className="font-medium">{product.roast || "Tarih seçilmedi"}</div></div>
+                  <div><span className="text-muted-foreground">T.E.T.T.</span><div className="font-medium">{product.tett || "Kavurma tarihi bekleniyor"}</div></div>
+                  <div><span className="text-muted-foreground">Lot / Parti</span><div className="break-all font-medium">{product.lot}</div></div>
+                  <div><span className="text-muted-foreground">Ürün referansı</span><div className="break-all font-medium">{product.cert}</div></div>
+                </div>
+                <div><span className="text-muted-foreground">Menşei / Bölge</span><div>{product.info.origin} · {product.info.region || "Bölge belirtilmedi"}</div></div>
+                <div><span className="text-muted-foreground">Rakım</span><div>{product.info.altitude || "—"}</div></div>
+                <div><span className="text-muted-foreground">Çeşit / İşleme</span><div>{product.info.variety || "—"} · {product.info.process || "—"}</div></div>
+                <div className="grid grid-cols-3 gap-2 rounded-md bg-muted/50 p-2">
+                  <div><span className="text-muted-foreground">Gövde</span><div className="font-semibold">{product.info.body || "—"}</div></div>
+                  <div><span className="text-muted-foreground">Asidite</span><div className="font-semibold">{product.info.acidity || "—"}</div></div>
+                  <div><span className="text-muted-foreground">Kavrum</span><div className="font-semibold">{product.info.roastLevel || "—"}</div></div>
+                </div>
+                <div><span className="text-muted-foreground">Dört tadım notu</span><ol className="list-decimal space-y-1 pl-5">{tasteLines(product.info).map((note, index) => <li key={index}>{note || "—"}</li>)}</ol></div>
+                <div><span className="text-muted-foreground">Öğütüm</span><div>{GRINDS.filter((g) => product.grinds.includes(g.key)).map((g) => g.label).join(", ") || "Seçilmedi"}</div></div>
+              </div>
+              <p className="text-xs text-muted-foreground">Kavurma tarihini ve diğer ürün bilgilerini “Ürün & Şablon” sekmesinden düzenleyin. T.E.T.T. kavurma tarihinden tam 12 ay sonrasına otomatik hesaplanır.</p>
+              <button className={gold} onClick={() => setTab("product")}>Ürün bilgilerini düzenle</button>
+            </div>
           )}
 
           {tab === "product" && product && (

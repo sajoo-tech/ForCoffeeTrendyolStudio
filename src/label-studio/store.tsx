@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
-import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeOriginReadability, upgradeProductBackLabels, type ProductPatch } from "./lib/productState";
+import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeOriginReadability, upgradeProductBackLabels, upgradeProductPassport, upgradeWorkbookPassportData, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
 import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia, exportMediaFiles, importRemoteMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
@@ -318,6 +318,24 @@ function upgradeProductBacks(s: StudioState): StudioState {
   return next;
 }
 
+const WORKBOOK_PASSPORT_DATA_KEY = "forcoffee.upgrade.workbook-passport-data.2026-12-14.v9";
+function upgradeWorkbookPassport(s: StudioState): StudioState {
+  if (localStorage.getItem(WORKBOOK_PASSPORT_DATA_KEY)) return s;
+  const next = upgradeWorkbookPassportData(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(WORKBOOK_PASSPORT_DATA_KEY, "1");
+  return next;
+}
+
+const PRODUCT_PASSPORT_UPGRADE_KEY = "forcoffee.upgrade.fixed-product-passport.2026-12-14.v8";
+function upgradeFixedProductPassport(s: StudioState): StudioState {
+  if (localStorage.getItem(PRODUCT_PASSPORT_UPGRADE_KEY)) return s;
+  const next = upgradeProductPassport(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(PRODUCT_PASSPORT_UPGRADE_KEY, "1");
+  return next;
+}
+
 export function StudioProvider({ children, products = [] }: { children: ReactNode; products?: any[] }) {
   const [state, setState] = useState<StudioState>(initialState);
   const [ready, setReady] = useState(false);
@@ -343,7 +361,7 @@ export function StudioProvider({ children, products = [] }: { children: ReactNod
         s = raw ? mergeSaved(JSON.parse(raw)) : await migrateLegacy(initialState());
         s = upgradeToSingleFixedTemplate(upgradeFrontImages(repairTaste(upgradeTaste4(upgradeBackSrc(upgradeDateSize(upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))))))))));
         s = upgradeOriginTypography(s);
-        s = upgradeProductBacks(s);
+        s = upgradeWorkbookPassport(upgradeFixedProductPassport(upgradeProductBacks(s)));
       } catch {
         s = initialState();
       }

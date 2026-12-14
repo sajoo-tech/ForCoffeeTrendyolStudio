@@ -7,6 +7,12 @@ import productSheet from "../data/productSheet.json";
 
 export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partial<ProductInfo> };
 
+/** Stable, product-specific internal references. The full slug prevents collisions between catalogue items. */
+export function passportIdentifiers(slug: string) {
+  const key = slug.toUpperCase(); // Keep the exact unique slug; do not normalize distinct slugs into the same code.
+  return { lot: `FC-LT-${key}`, cert: `FC-CR-${key}` };
+}
+
 /** T.E.T.T. = roast date + shelf life, unless the user typed it manually. */
 export function applyProductPatch(p: ProductState, patch: ProductPatch): ProductState {
   const next: ProductState = { ...p, ...patch, info: { ...p.info, ...(patch.info ?? {}) }, updatedAt: Date.now() };
@@ -19,6 +25,7 @@ export function applyProductPatch(p: ProductState, patch: ProductPatch): Product
 
 export function newProductState(info: ProductInfo, _shelfLife: number | null = 12): ProductState {
   const row = productSheet[info.slug as keyof typeof productSheet];
+  const identifiers = passportIdentifiers(info.slug);
   const roast = "";
   return {
     info,
@@ -28,8 +35,8 @@ export function newProductState(info: ProductInfo, _shelfLife: number | null = 1
     tett: addMonths(roast, 12),
     tettManual: false,
     shelfLifeMonths: 12,
-    lot: row?.lot ?? "",
-    cert: row?.cert ?? "",
+    lot: identifiers.lot,
+    cert: identifiers.cert,
     grinds: [],
     ...productBackFor(info.slug),
     updatedAt: Date.now(),
@@ -39,8 +46,9 @@ export function newProductState(info: ProductInfo, _shelfLife: number | null = 1
 export const PRODUCT_BACK_TEMPLATE_ID = "tpl-product-back";
 
 function productBackFor(_slug: string): Pick<ProductState, "templateId" | "design"> {
-  // Every coffee uses the same locked back-label artwork. Product fields are rendered from its own ProductInfo.
-  return { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
+  // One locked passport layout is shared by every product; data is supplied by that product's own record.
+  const design = backLabelDesign(BACK_TEMPLATE_URL);
+  return { templateId: "tpl-back", design: cloneDesign({ ...design, layers: design.layers.map((layer) => ({ ...layer, locked: true })) }) };
 }
 
 /** Migrate every coffee to one shared fixed passport artwork; preserve each product's own data and production fields. */
@@ -61,6 +69,53 @@ export function upgradeProductBackLabels(s: StudioState): StudioState {
     ? { ...template, name: "Arka Etiket — Tek Sabit Pasaport Şablonu", design: cloneDesign(sharedDesign), updatedAt: Date.now() }
     : template);
   return { ...s, products, templates, updatedAt: Date.now() };
+}
+
+/** One-time migration: enforce the fixed passport artwork and unique product references for every existing coffee. */
+export function upgradeProductPassport(s: StudioState): StudioState {
+  const base = backLabelDesign(BACK_TEMPLATE_URL);
+  const sharedDesign = { ...base, layers: base.layers.map((layer) => ({ ...layer, locked: true })) };
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
+    const identifiers = passportIdentifiers(slug);
+    return [slug, {
+      ...p,
+      templateId: "tpl-back",
+      design: cloneDesign(sharedDesign),
+      lot: identifiers.lot,
+      cert: identifiers.cert,
+      shelfLifeMonths: 12,
+      tettManual: false,
+      tett: addMonths(p.roast, 12),
+      updatedAt: Date.now(),
+    }];
+  }));
+  const templates = s.templates.map((template) => template.id === "tpl-back"
+    ? { ...template, name: "Ürün Pasaportu — Sabit Şablon", design: cloneDesign(sharedDesign), updatedAt: Date.now() }
+    : template);
+  return { ...s, products, templates, updatedAt: Date.now() };
+}
+
+/** One-time workbook migration: apply all supplied tasting notes and the completed product passport data to every saved product. */
+export function upgradeWorkbookPassportData(s: StudioState): StudioState {
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
+    const row = productSheet[slug as keyof typeof productSheet];
+    if (!row) return [slug, p];
+    const { lot: _lot, cert: _cert, levels, ...info } = row;
+    const identifiers = passportIdentifiers(slug);
+    return [slug, {
+      ...p,
+      info: { ...p.info, ...info },
+      levels: levels ? { ...p.levels, ...levels } : p.levels,
+      lot: identifiers.lot,
+      cert: identifiers.cert,
+      shelfLifeMonths: 12,
+      tettManual: false,
+      tett: addMonths(p.roast, 12),
+      templateId: "tpl-back",
+      updatedAt: Date.now(),
+    }];
+  }));
+  return { ...s, products, updatedAt: Date.now() };
 }
 
 export const defaultPrint = (main: string): PrintSettings => ({
