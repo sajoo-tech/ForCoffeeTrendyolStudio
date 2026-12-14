@@ -309,7 +309,7 @@ function upgradeOriginTypography(s: StudioState): StudioState {
   return next;
 }
 
-const PRODUCT_BACK_UPGRADE_KEY = "forcoffee.upgrade.product-back-labels.2026-12-13.v6";
+const PRODUCT_BACK_UPGRADE_KEY = "forcoffee.upgrade.product-back-labels.2026-12-14.v7";
 function upgradeProductBacks(s: StudioState): StudioState {
   if (localStorage.getItem(PRODUCT_BACK_UPGRADE_KEY)) return s;
   const next = upgradeProductBackLabels(s);
