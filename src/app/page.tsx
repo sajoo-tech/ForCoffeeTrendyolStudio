@@ -89,7 +89,7 @@ export default function Home(){
   const endMs=new Date(today+"T23:59:59.999+03:00").getTime();
   const ordersUrl="/api/trendyol/orders?"+new URLSearchParams({status:"all",startDate:String(startMs),endDate:String(endMs)}).toString();
   const jobs=[
-   ["Bağlantı",async()=>{const r=await fetch("/api/trendyol/connection",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"Bağlantı doğrulanamadı");setConnected(true);setConnection("Bağlandı");}],
+   ["Bağlantı",async()=>{const r=await fetch("/api/trendyol/connection",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"Bağlantı doğrulanamadı");setConnected(true);setConnection("Bağlandı");return "Aktif";}],
    ["Ürünler",async()=>{const r=await fetch("/api/trendyol/products?page=0&size=100",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Ürünler alınamadı");const list=Array.isArray(d)?d:(d.content||d.products||d.items||[]);setProducts(list);return list.length+" ana ürün";}],
    ["Siparişler",async()=>{const r=await fetch(ordersUrl,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Siparişler alınamadı");const list=Array.isArray(d.content)?d.content:[];setOrders(list);return list.length+" paket";}],
    ["İadeler",async()=>{const r=await fetch("/api/trendyol/claims?status=WaitingInAction&size=50",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"İadeler alınamadı");const list=d.content||d.claims||[];setClaims(list);return list.length+" bekleyen";}],
