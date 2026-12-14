@@ -21,7 +21,7 @@ function noStore(response: NextResponse) {
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   const fetchSite = request.headers.get("sec-fetch-site");
-  if (!origin || origin !== request.nextUrl.origin || (fetchSite && fetchSite !== "same-origin")) {
+  if (process.env.NODE_ENV === "production" && (!origin || origin !== request.nextUrl.origin || (fetchSite && fetchSite !== "same-origin"))) {
     return noStore(NextResponse.json({ error: "İstek kaynağı doğrulanamadı." }, { status: 403 }));
   }
 
