@@ -28,6 +28,7 @@ type HeaderProps = {
 
 export function SellerOverviewHeader({ connected, connection, busy, onNavigate, onRefresh }: HeaderProps) {
   const checking = busy === "connection";
+  const refreshing = busy === "overview-refresh";
 
   return (
     <header className="sellerHeader">
@@ -39,8 +40,9 @@ export function SellerOverviewHeader({ connected, connection, busy, onNavigate, 
           </div>
           <div className="sellerHeaderTools">
             <button type="button" aria-label="Müşteri Soruları" onClick={() => onNavigate("Müşteri Soruları")}><MessageCircle size={20} aria-hidden="true" /></button>
-            <button type="button" aria-label="Bağlantıyı test et" onClick={onRefresh} disabled={Boolean(busy)}>
-              <RefreshCw className={checking ? "spin" : undefined} size={19} aria-hidden="true" />
+            <button type="button" className="sellerRefreshButton" aria-label="Sayfayı güncelle" onClick={onRefresh} disabled={Boolean(busy)}>
+              <RefreshCw className={refreshing ? "spin" : undefined} size={19} aria-hidden="true" />
+              <span>{refreshing ? "Güncelleniyor" : "Sayfayı güncelle"}</span>
             </button>
           </div>
         </div>

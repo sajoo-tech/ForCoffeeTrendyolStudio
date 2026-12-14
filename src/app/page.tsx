@@ -116,6 +116,34 @@ export default function Home(){
  useEffect(()=>{testConnection()},[]);
  useEffect(()=>{if(tab==="Etiket & Tasarım Stüdyosu"&&products.length===0&&busy!=="products")queryProducts(true);},[tab,products.length]);
  async function testConnection(){setBusy("connection");setError("");try{const r=await fetch("/api/trendyol/connection");const d=await r.json();setConnected(Boolean(d.ok));setConnection(d.ok?"Bağlandı":d.message||"Bağlantı kurulamadı");}catch{setConnected(false);setConnection("Bağlantı kontrol edilemedi");}finally{setBusy("");}}
+ async function refreshOverview(){
+  if(busy)return;
+  if(!orderStartDate||!orderEndDate||orderStartDate>orderEndDate){setError("Sipariş özeti için geçerli bir tarih aralığı seçin.");return;}
+  const calendarDays=calendarDaysBetween(orderStartDate,orderEndDate);
+  if(calendarDays<1||calendarDays>30||orderEndDate>dateInputValue(new Date())){setError("Panel güncellenemedi: sipariş aralığı bugün veya öncesini kapsayan en fazla 30 gün olmalı.");return;}
+  const start=new Date(orderStartDate+"T00:00:00+03:00").getTime();
+  const end=new Date(orderEndDate+"T23:59:59.999+03:00").getTime();
+  const orderParams=new URLSearchParams({status:"all",startDate:String(start),endDate:String(end)});
+  const read=async(url:string,fallback:string)=>{const response=await fetch(url);const data=await response.json();if(!response.ok)throw new Error(data.error||fallback);return data;};
+  setBusy("overview-refresh");setError("");setMessage("");
+  const [connectionResult,productsResult,ordersResult,claimsResult,questionsResult]=await Promise.allSettled([
+   read("/api/trendyol/connection","Trendyol bağlantısı kontrol edilemedi."),
+   read("/api/trendyol/products?page=0&size=100","Ürünler alınamadı."),
+   read("/api/trendyol/orders?"+orderParams.toString(),"Siparişler alınamadı."),
+   read("/api/trendyol/claims?status=WaitingInAction&size=50","İadeler alınamadı."),
+   read("/api/trendyol/questions?status=WAITING_FOR_ANSWER&size=50","Müşteri soruları alınamadı."),
+  ]);
+  const updated:string[]=[];const failed:string[]=[];
+  if(connectionResult.status==="fulfilled"){const data=connectionResult.value;setConnected(Boolean(data.ok));setConnection(data.ok?"Bağlandı":data.message||"Bağlantı kurulamadı");updated.push("bağlantı");}else failed.push("bağlantı");
+  if(productsResult.status==="fulfilled"){const data=productsResult.value;const list=Array.isArray(data)?data:(data.content||data.products||data.items||[]);setProducts(list);updated.push(list.length+" ürün");}else failed.push("ürünler");
+  if(ordersResult.status==="fulfilled"){const data=ordersResult.value;const list=Array.isArray(data.content)?data.content:[];setOrders(list);setSelectedOrderIds([]);setOrderStatus("all");updated.push(list.length+" sipariş");}else failed.push("siparişler");
+  if(claimsResult.status==="fulfilled"){const data=claimsResult.value;const list=data.content||data.claims||[];setClaims(list);updated.push(list.length+" iade");}else failed.push("iadeler");
+  if(questionsResult.status==="fulfilled"){const data=questionsResult.value;const list=data.content||[];setQuestions(list);updated.push(list.length+" soru");}else failed.push("müşteri soruları");
+  setLoaded(current=>({...current,products:productsResult.status==="fulfilled"||current.products,orders:ordersResult.status==="fulfilled"||current.orders,claims:claimsResult.status==="fulfilled"||current.claims,questions:questionsResult.status==="fulfilled"||current.questions}));
+  if(updated.length)setMessage("Panel verileri güncellendi · "+updated.join(" · ")+".");
+  if(failed.length)setError("Güncellenemeyen veriler: "+failed.join(", ")+". Önceki başarılı veriler korunuyor.");
+  setBusy("");
+ }
  async function queryProducts(keepCurrentTab=false){setBusy("products");setError("");setMessage("");try{const r=await fetch("/api/trendyol/products?page=0&size=100");const d=await r.json();if(!r.ok)throw new Error(d.error||"Ürünler alınamadı");const list=Array.isArray(d)?d:(d.content||d.products||d.items||[]);setProducts(list);setLoaded(old=>({...old,products:true}));if(!keepCurrentTab)setTab("Ürünler");setMessage(`${list.length} ana ürün ve ${Number(d.totalVariants||list.reduce((n:number,p:Product)=>n+p.variants.length,0))} varyant getirildi.`);}catch(e:any){setError(e.message);}finally{setBusy("");}}
  async function prepareGroupStock(product:Product){
   const raw=groupStock[product.groupId]??"";
@@ -190,7 +218,7 @@ export default function Home(){
  return <main className={isOverview?"studio studio--overview":"studio"}>
  <aside className="studioSide"><div className="studioBrand"><b>FOR COFFEE</b><small>STORE STUDIO</small></div><div className="studioAccount"><i className={connected?"dot on":"dot"}/><div><b>Trendyol mağazası</b><small>{connection}</small></div></div><nav aria-label="Panel menüsü">{nav.map(([n,I])=><button key={n} onClick={()=>navigate(n)} aria-current={tab===n?"page":undefined} className={tab===n?"active":""}><I size={19} aria-hidden="true"/>{n}<ChevronRight size={16} aria-hidden="true"/></button>)}</nav><div className="studioSafety"><ShieldCheck/><b>Güvenli işlem</b><span>Onaysız değişiklik gönderilmez.</span></div></aside>
  <section className="studioMain">
- {isOverview ? <SellerOverviewHeader connection={connection} connected={connected} busy={busy} onNavigate={navigate} onRefresh={testConnection}/> :
+ {isOverview ? <SellerOverviewHeader connection={connection} connected={connected} busy={busy} onNavigate={navigate} onRefresh={refreshOverview}/> :
  <header className="studioHeader"><div><small>FOR COFFEE / TRENDYOL OPERATIONS</small><h1 id="studio-tab-heading" tabIndex={-1}>{tab}</h1></div><div className="studioHeaderActions"><button className="refresh" onClick={testConnection}><RefreshCw size={17}/> Bağlantıyı test et</button></div></header>}
  <div className="studioContent">
 
