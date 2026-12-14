@@ -188,6 +188,9 @@
 .sellerShortcutGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 4px; }
 .sellerShortcut { display: flex; align-items: center; flex-direction: column; gap: 7px; min-width: 0; padding: 8px 3px; border: 1px solid transparent; border-radius: 14px; background: transparent; color: var(--seller-ink); text-align: center; font-weight: 700; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
 .sellerShortcutIcon { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; background: color-mix(in srgb, currentColor 12%, var(--seller-surface)); color: var(--seller-green); }
+.sellerShortcutIcon { position: relative; }
+.sellerShortcutBadge { position: absolute; top: -6px; right: -8px; display: flex; align-items: center; justify-content: center; min-width: 23px; height: 23px; padding: 0 5px; border: 2px solid var(--seller-surface); border-radius: 999px; background: var(--seller-orange); color: #fff; font-size: 10px; font-weight: 800; line-height: 1; box-shadow: 0 2px 7px #0002; }
+.sellerShortcutMeta { margin-top: -4px; color: var(--seller-orange); font-size: 10px; font-weight: 700; }
 .sellerShortcutIcon[data-tone="violet"] { color: var(--seller-violet); }
 .sellerShortcutIcon[data-tone="orange"] { color: var(--seller-orange); }
 .sellerMobileNav { display: none; }
