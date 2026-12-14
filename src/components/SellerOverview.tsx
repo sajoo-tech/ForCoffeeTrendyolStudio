@@ -72,6 +72,10 @@ type OverviewProps = {
   orders: readonly { status?: string; packageTotalPrice?: number }[] | null;
   claimCount: number | null;
   questionCount: number | null;
+  newOrderCount: number;
+  newQuestionCount: number;
+  latestOrderAt: number | null;
+  latestQuestionAt: number | null;
   onNavigate: OnNavigate;
 };
 
@@ -86,7 +90,7 @@ function totalAmount(orders: NonNullable<OverviewProps["orders"]> | null) {
   return currency.format(sum);
 }
 
-export default function SellerOverview({ products, orders, claimCount, questionCount, onNavigate }: OverviewProps) {
+export default function SellerOverview({ products, orders, claimCount, questionCount, newOrderCount, newQuestionCount, latestOrderAt, latestQuestionAt, onNavigate }: OverviewProps) {
   const delivered = orders?.filter(({ status }) => status === "Delivered") ?? null;
   const actions = [
     { label: "Bekleyen siparişler", count: orders?.filter(({ status }) => waitingStatuses.has(status ?? "")).length, tab: "Siparişler", icon: Hourglass },
@@ -145,12 +149,22 @@ export default function SellerOverview({ products, orders, claimCount, questionC
       <section className="sellerSection sellerShortcuts" aria-labelledby="seller-shortcuts-title">
         <div className="sellerSectionHeading"><h2 id="seller-shortcuts-title">Hızlı Erişim</h2></div>
         <div className="sellerShortcutGrid">
-          {shortcuts.map(({ label, tab, icon: Icon, tone }) => (
-            <button type="button" key={label} className="sellerShortcut" onClick={() => onNavigate(tab ?? label)}>
-              <span className="sellerShortcutIcon" data-tone={tone}><Icon size={22} aria-hidden="true" /></span>
-              <span>{label}</span>
-            </button>
-          ))}
+          {shortcuts.map(({ label, tab, icon: Icon, tone }) => {
+            const isOrders = label === "Siparişler";
+            const isQuestions = label === "Müşteri Soruları";
+            const count = isOrders ? newOrderCount : isQuestions ? newQuestionCount : 0;
+            const latestAt = isOrders ? latestOrderAt : isQuestions ? latestQuestionAt : null;
+            return (
+              <button type="button" key={label} className="sellerShortcut" onClick={() => onNavigate(tab ?? label)}>
+                <span className="sellerShortcutIcon" data-tone={tone}>
+                  <Icon size={22} aria-hidden="true" />
+                  {count > 0 && <span className="sellerShortcutBadge" aria-label={count + " görülmemiş yeni kayıt"}>+{count}</span>}
+                </span>
+                <span>{label}</span>
+                {count > 0 && <small className="sellerShortcutMeta">Yeni · {latestAt ? new Date(latestAt).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}) : "az önce"}</small>}
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>
