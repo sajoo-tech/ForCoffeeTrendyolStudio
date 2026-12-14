@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, ShieldCheck, Loader2, AlertCircle } from "lucide-react";
+import { LockKeyhole, ShieldCheck, AlertCircle } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -64,7 +64,7 @@ export default function LoginPage() {
           </div>
           {error && <div className="adminLoginError"><AlertCircle size={17}/>{error}</div>}
           <button type="submit" disabled={busy || !password}>
-            {busy ? <Loader2 className="adminLoginSpinner" size={18}/> : <LockKeyhole size={17}/>}
+            <LockKeyhole size={17} className={busy ? "adminLoginSpinner" : ""}/>
             {busy ? "Kontrol ediliyor…" : "Güvenli giriş yap"}
           </button>
         </form>
