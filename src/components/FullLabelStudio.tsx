@@ -168,7 +168,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
               const miss = missingImages(p.design, p, s.mediaUrls).length > 0;
               return (
                 <li key={p.info.slug}>
-                  <button onClick={() => { s.setTarget({ kind: "product", id: p.info.slug }); s.updatePrint({ main: p.info.slug }); setSel(null); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${t.kind === "product" && t.id === p.info.slug ? "bg-sidebar text-sidebar-foreground" : "hover:bg-accent"}`}>
+                  <button onClick={() => { s.setTarget({ kind: "product", id: p.info.slug }); s.updatePrint({ main: p.info.slug }); setSel(null); setTab("passport"); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${t.kind === "product" && t.id === p.info.slug ? "bg-sidebar text-sidebar-foreground" : "hover:bg-accent"}`}>
                     <span className="flex h-11 w-10 flex-none items-center justify-center overflow-hidden rounded-md border border-border bg-white">
                       {productThumbnail(p) ? <img src={productThumbnail(p)} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Package className="h-5 w-5 text-muted-foreground" />}
                     </span>
