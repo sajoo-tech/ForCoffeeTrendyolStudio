@@ -76,6 +76,33 @@ export default function Home(){
  const [contentDraft,setContentDraft]=useState({title:"",description:"",images:"",attributes:"[]"});
  const [variantMetaDrafts,setVariantMetaDrafts]=useState<Record<string,any>>({});
  const [deliveryDrafts,setDeliveryDrafts]=useState<Record<string,string>>({});
+ const [refreshingAll,setRefreshingAll]=useState(false);
+ const [lastFullRefresh,setLastFullRefresh]=useState("");
+ const [refreshReport,setRefreshReport]=useState<Record<string,string>>({});
+ async function refreshAllData(){
+  if(refreshingAll)return;
+  setRefreshingAll(true);setError("");setMessage("");
+  const today=dateInputValue(new Date());
+  const startDate=new Date();startDate.setDate(startDate.getDate()-29);
+  const start=dateInputValue(startDate);
+  const startMs=new Date(start+"T00:00:00+03:00").getTime();
+  const endMs=new Date(today+"T23:59:59.999+03:00").getTime();
+  const ordersUrl="/api/trendyol/orders?"+new URLSearchParams({status:"all",startDate:String(startMs),endDate:String(endMs)}).toString();
+  const jobs=[
+   ["Bağlantı",async()=>{const r=await fetch("/api/trendyol/connection",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.message||"Bağlantı doğrulanamadı");setConnected(true);setConnection("Bağlandı");}],
+   ["Ürünler",async()=>{const r=await fetch("/api/trendyol/products?page=0&size=100",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Ürünler alınamadı");const list=Array.isArray(d)?d:(d.content||d.products||d.items||[]);setProducts(list);return list.length+" ana ürün";}],
+   ["Siparişler",async()=>{const r=await fetch(ordersUrl,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Siparişler alınamadı");const list=Array.isArray(d.content)?d.content:[];setOrders(list);return list.length+" paket";}],
+   ["İadeler",async()=>{const r=await fetch("/api/trendyol/claims?status=WaitingInAction&size=50",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"İadeler alınamadı");const list=d.content||d.claims||[];setClaims(list);return list.length+" bekleyen";}],
+   ["Sorular",async()=>{const r=await fetch("/api/trendyol/questions?status=WAITING_FOR_ANSWER&size=50",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Sorular alınamadı");const list=d.content||[];setQuestions(list);return list.length+" bekleyen";}]
+  ] as const;
+  const results=await Promise.allSettled(jobs.map(async([name,run])=>({name,value:await run()})));
+  const report:Record<string,string>={};const failed:string[]=[];
+  results.forEach((result,i)=>{const name=jobs[i][0];if(result.status==="fulfilled")report[name]=result.value.value;else{report[name]="Güncellenemedi";failed.push(name+": "+(result.reason?.message||"Bilinmeyen hata"));if(name==="Bağlantı"){setConnected(false);setConnection("Bağlantı kontrol edilmeli");}}});
+  setRefreshReport(report);setLastFullRefresh(new Date().toLocaleString("tr-TR"));
+  setRefreshingAll(false);
+  if(failed.length)setError("Bazı alanlar güncellenemedi: "+failed.join(" · "));
+  else setMessage("Trendyol verileri güncellendi. "+Object.entries(report).map(([k,v])=>k+": "+v).join(" · "));
+ }
  const defaultStoreDesign={brand:"FOR COFFEE",eyebrow:"GRADE ONE QUALITY",heroTitle:"Kahvenin karakterini keşfet.",heroText:"Dünyanın seçkin bölgelerinden özenle seçilen nitelikli kahveler.",buttonText:"Kahveleri keşfet",heroImage:"",heroHeight:320,heroAlignment:"left",heroButtonColor:"#b49a62",heroButtonTextColor:"#ffffff",contentWidth:1200,productColumns:3,productImageHeight:180,announcement:"Ücretsiz kargo fırsatlarını keşfedin",showAnnouncement:true,background:"#f5f5f2",surface:"#ffffff",text:"#17191d",accent:"#b49a62",font:"Manrope",layout:"editorial",cardStyle:"minimal",radius:18,spacing:24,showStory:true,storyTitle:"Her fincanda bir keşif.",storyText:"Kaynağından seçilen, karakteri korunarak kavrulan özel kahveler.",showCategories:true,categoryOne:"ESPRESSO",categoryTwo:"FİLTRE KAHVE",categoryThree:"TEK KÖKEN",showProducts:true,showTestimonials:true,testimonialTitle:"Her fincanda özen, her yorumda güven.",testimonialText:"Tazeliği ve dengeli aromasıyla tekrar tercih edeceğim.",showFaq:true,faqTitle:"Sık sorulan sorular",faqText:"Kahveler ne zaman kavrulur? · Siparişim nasıl hazırlanır? · Öğütüm seçeneği var mı?",showFooter:true,footerTagline:"GRADE ONE QUALITY",heroOverlayColor:"#f5f5f2",heroOverlayStrength:72,heroImagePosition:"center",heroTitleSize:44,heroBodySize:14,heroTextWidth:620,heroTextColor:"#17191d",heroEyebrowColor:"#b49a62",heroTitleWeight:700,heroLetterSpacing:-1,buttonRadius:8,buttonPadding:14,headerHeight:72,logoSize:18,showNavigation:true,announcementBackground:"#17191d",announcementTextColor:"#ffffff",sectionPadding:28,productGap:12,productCardPadding:8,productNameSize:12,storyBackground:"#ffffff",categoryBackground:"#ffffff",productsBackground:"#ffffff",testimonialBackground:"#ffffff",faqBackground:"#ffffff",footerBackground:"#17191d",footerTextColor:"#ffffff",categoryCardColor:"#e4e7e3",categoryTextColor:"#252a2d",productImageFit:"cover",productBorderWidth:0,productBorderColor:"#e5e7e5",sectionHeadingAlignment:"center"};
  const [storeDesign,setStoreDesign]=useState(defaultStoreDesign);
  const [designLoaded,setDesignLoaded]=useState(false);
@@ -173,7 +200,7 @@ export default function Home(){
  const nav=[["Genel Bakış",Activity],["İşletme Merkezi",Gauge],["Sorgula",Search],["Hazırla",ClipboardList],["Ürünler",Package],["Siparişler",ShoppingBag],["İadeler",RefreshCw],["Müşteri Soruları",Command],["Etiket & Tasarım Stüdyosu",Printer],["Fatura",ArrowDownToLine]];
  return <main className="studio">
  <aside className="studioSide"><div className="studioBrand"><b>FOR COFFEE</b><small>STORE STUDIO</small></div><div className="studioAccount"><i className={connected?"dot on":"dot"}/><div><b>Trendyol mağazası</b><small>{connection}</small></div></div><nav>{nav.map(([n,I]:any)=><button key={n} onClick={()=>setTab(n)} className={tab===n?"active":""}><I size={19}/>{n}<ChevronRight size={16}/></button>)}</nav><div className="studioSafety"><ShieldCheck/><b>Güvenli işlem</b><span>Onaysız değişiklik gönderilmez.</span></div></aside>
- <section className="studioMain"><header className="studioHeader"><div><small>FOR COFFEE / TRENDYOL OPERATIONS</small><h1>{tab}</h1></div><div className="studioHeaderActions"><button className="refresh" onClick={testConnection}><RefreshCw size={17}/> Bağlantıyı test et</button></div></header>
+ <section className="studioMain"><header className="studioHeader"><div><small>FOR COFFEE / TRENDYOL OPERATIONS</small><h1>{tab}</h1></div><div className="studioHeaderActions"><button className="refresh" onClick={refreshAllData} disabled={refreshingAll} aria-label="Tüm mağaza verilerini güncelle"><RefreshCw size={17} className={refreshingAll?"spin":""}/> {refreshingAll?"Güncelleniyor…":"Tümünü güncelle"}</button></div></header>
  <div className="studioContent">
 
  {error&&<div className="notice error"><CircleAlert/>{error}<button onClick={()=>setError("")}><X size={16}/></button></div>}
@@ -183,11 +210,20 @@ export default function Home(){
   {tab==="Genel Bakış"&&<section className="overviewWorkspace">
     <div className="overviewHeading"><div><small>FOR COFFEE · DAILY OPERATIONS</small><h2>Operasyon merkezi</h2><p>Günlük işlerini tek noktadan yönet. Bir bölüme geçmek için kartı seç.</p></div><span className={connected?"overviewConnection online":"overviewConnection"}>{connected?"Trendyol bağlantısı aktif":"Trendyol bağlantısı kontrol edilmeli"}</span></div>
     <div className="overviewTiles">
-      <button onClick={()=>setTab("Ürünler")}><span className="overviewIcon"><Package size={19}/></span><b>Ürün yönetimi</b><strong>{products.length||"—"}</strong><small>{products.length?"Yüklenen ana ürün":"Ürün kataloğunu aç"}</small></button>
-      <button onClick={()=>setTab("Siparişler")}><span className="overviewIcon"><ShoppingBag size={19}/></span><b>Sipariş merkezi</b><strong>{orders.length||"—"}</strong><small>{orders.length?"Getirilen sipariş":"Siparişleri görüntüle"}</small></button>
-      <button onClick={()=>setTab("Müşteri Soruları")}><span className="overviewIcon"><MessageCircle size={19}/></span><b>Müşteri iletişimi</b><strong>{questions.length||"—"}</strong><small>{questions.length?"Getirilen müşteri sorusu":"Yanıt bekleyen sorular"}</small></button>
-      <button onClick={()=>setTab("Etiket Baskı Merkezi")}><span className="overviewIcon"><Printer size={19}/></span><b>Etiket baskı</b><strong>90×140</strong><small>Etiket hazırla ve yazdır</small></button>
+      <button onClick={()=>setTab("Siparişler")}><span className="overviewIcon"><ShoppingBag size={19}/></span><b>Bekleyen siparişler</b><strong>{orders.length?orders.filter(o=>["Created","Picking","Invoiced"].includes(String(o.status))).length:"—"}</strong><small>Siparişleri aç →</small></button>
+      <button onClick={()=>setTab("İadeler")}><span className="overviewIcon"><RefreshCw size={19}/></span><b>Bekleyen iadeler</b><strong>{refreshReport["İadeler"]?claims.length:"—"}</strong><small>İade merkezini aç →</small></button>
+      <button onClick={()=>setTab("Ürünler")}><span className="overviewIcon"><Package size={19}/></span><b>Tükenen varyantlar</b><strong>{products.length?products.reduce((n,p)=>n+p.variants.filter(v=>Number(v.quantity)<=0).length,0):"—"}</strong><small>Ürün ve stokları aç →</small></button>
+      <button onClick={()=>setTab("Müşteri Soruları")}><span className="overviewIcon"><MessageCircle size={19}/></span><b>Bekleyen sorular</b><strong>{refreshReport["Sorular"]?questions.length:"—"}</strong><small>Soruları aç →</small></button>
+      <button onClick={()=>setTab("Ürünler")}><span className="overviewIcon"><Package size={19}/></span><b>Yayındaki ürünler</b><strong>{products.length||"—"}</strong><small>Ürün yönetimini aç →</small></button>
+      <button onClick={()=>setTab("Siparişler")}><span className="overviewIcon"><ClipboardList size={19}/></span><b>Getirilen siparişler</b><strong>{orders.length||"—"}</strong><small>Sipariş listesine git →</small></button>
     </div>
+    <div className="overviewHeading" style={{marginTop:22}}><div><small>PERFORMANS</small><h2>Satış özeti</h2><p>Son 30 gün içinde sorgulanan siparişlere göre.</p></div><button className="smallAction" onClick={()=>setTab("Siparişler")}>Siparişleri aç <ChevronRight size={15}/></button></div>
+    <div className="overviewTiles">
+      <button onClick={()=>setTab("Siparişler")}><b>Bugünkü sipariş tutarı</b><strong>{orders.length?money(orders.filter(o=>o.orderDate&&new Date(o.orderDate).toDateString()===new Date().toDateString()).reduce((n,o)=>n+Number(o.packageTotalPrice||0),0)):"—"}</strong><small>Bugün</small></button>
+      <button onClick={()=>setTab("Siparişler")}><b>Son 7 gün</b><strong>{orders.length?money(orders.filter(o=>Number(o.orderDate)>=Date.now()-7*86400000).reduce((n,o)=>n+Number(o.packageTotalPrice||0),0)):"—"}</strong><small>Sipariş tutarı</small></button>
+      <button onClick={()=>setTab("Siparişler")}><b>Son 30 gün</b><strong>{orders.length?money(orders.reduce((n,o)=>n+Number(o.packageTotalPrice||0),0)):"—"}</strong><small>Sorgulanan siparişler</small></button>
+    </div>
+    <p className="empty" style={{marginTop:12}}>Son toplu güncelleme: {lastFullRefresh||"Henüz yapılmadı"} · {Object.entries(refreshReport).map(([k,v])=>k+": "+v).join(" · ")}</p>
     <div className="overviewQuick"><b>Hızlı işlemler</b><button onClick={()=>queryProducts()} disabled={!!busy}><Package size={15}/> Ürünleri yenile</button><button onClick={()=>queryOrders()} disabled={!!busy}><ShoppingBag size={15}/> Siparişleri getir</button><button onClick={queryQuestions} disabled={!!busy}><MessageCircle size={15}/> Müşteri sorularını getir</button><button onClick={testConnection} disabled={!!busy}><Activity size={15}/> Bağlantıyı kontrol et</button></div>
   </section>}
   {tab==="Genel Bakış"||tab==="Sorgula"? <section className="stagePanel"><div className="stageTitle"><span>01 / SORGULA</span><h3>Veriyi oku, raporla, analiz et.</h3><p>Bu işlemler Trendyol mağazasında değişiklik yapmaz.</p></div><div className="queryActions"><button onClick={()=>queryProducts()} disabled={!!busy}><Package/>{busy==="products"?"Ürünler alınıyor":"Ürünleri getir"}</button><button onClick={()=>queryOrders()} disabled={!!busy}><ShoppingBag/>{busy==="orders"?"Siparişler alınıyor":"Son siparişleri getir"}</button><button onClick={testConnection} disabled={!!busy}><Activity/>Bağlantıyı doğrula</button></div></section>:null}
