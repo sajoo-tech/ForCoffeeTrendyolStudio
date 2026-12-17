@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Undo2, Redo2, Plus, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video } from "lucide-react";
+import { Undo2, Redo2, Plus, Package, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video } from "lucide-react";
 import { useProducts, useStudio } from "../label-studio/store";
 import { LabelCanvas, SheetPreview } from "../label-studio/components/LabelCanvas";
 import { BatchSelection } from "../label-studio/components/BatchSelection";
