@@ -405,6 +405,14 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                     </label>
                   ))}
                 </fieldset>
+                <fieldset className="space-y-2 rounded-md border border-border p-2">
+                  <legend className="px-1 text-sm font-semibold">Etiket puanları · 1–5</legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className={lbl}>Kavrum<select className={inp} value={product.levels?.roast ?? 3} onChange={(e) => s.updateProduct(product.info.slug, { levels: { ...(product.levels ?? { roast: 3, acidity: 3, body: 3 }), roast: Number(e.target.value) as 3 | 4 } })}><option value={3}>3 / 5</option><option value={4}>4 / 5</option></select></label>
+                    <label className={lbl}>Asidite<select className={inp} value={product.levels?.acidity ?? 3} onChange={(e) => s.updateProduct(product.info.slug, { levels: { ...(product.levels ?? { roast: 3, acidity: 3, body: 3 }), acidity: Number(e.target.value) } })}>{[1,2,3,4,5].map((n) => <option key={n} value={n}>{n} / 5</option>)}</select></label>
+                    <label className={lbl}>Gövde<select className={inp} value={product.levels?.body ?? 3} onChange={(e) => s.updateProduct(product.info.slug, { levels: { ...(product.levels ?? { roast: 3, acidity: 3, body: 3 }), body: Number(e.target.value) } })}>{[1,2,3,4,5].map((n) => <option key={n} value={n}>{n} / 5</option>)}</select></label>
+                  </div>
+                </fieldset>
                 <label className={lbl}>Bayrak
                   <select className={inp} value={product.info.flag} onChange={(e) => s.updateProduct(product.info.slug, { info: { flag: e.target.value } })}>
                     <option value="">Bayrak yok</option>{Object.entries(FLAGS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
