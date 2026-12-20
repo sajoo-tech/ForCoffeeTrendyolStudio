@@ -85,6 +85,7 @@ export function tokenData(p: ProductState | undefined): TokenData {
       tett: formatDate(p.tett),
       lot: p.lot,
       cert: p.cert,
+      ...Object.fromEntries((["roast", "acidity", "body"] as const).flatMap((key) => Array.from({ length: 5 }, (_, n) => [`${key}Mark${n+1}`, n < Number(p.levels?.[key] ?? 0) ? "●" : ""] as const))),
     },
   };
 }
