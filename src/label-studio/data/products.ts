@@ -14,7 +14,6 @@ import espressoAfricanGold from "@/assets/labels/espressoafricangold.webp.asset.
 import filter from "@/assets/labels/specialfilterblend.webp.asset.json";
 import turkDecaf from "@/assets/labels/turkdecaf.png.asset.json";
 import peruDecaf from "@/assets/labels/perudecaf.png.asset.json";
-import backTemplate from "@/assets/labels/back-label-balanced.webp.asset.json";
 import productSheet from "./productSheet.json";
 import colombiaSupremoBack from "@/assets/labels/back/colombia-supremo.webp.asset.json";
 import espressoAfricanGoldBack from "@/assets/labels/back/espresso-african-gold.webp.asset.json";
@@ -30,7 +29,7 @@ import specialFilterBack from "@/assets/labels/back/special-filter-blend.webp.as
 import sumatraBlueBatakBack from "@/assets/labels/back/sumatra-blue-batak.webp.asset.json";
 import ugandaBigusiBack from "@/assets/labels/back/uganda-bigusi.webp.asset.json";
 
-export const BACK_TEMPLATE_URL = backTemplate.url;
+export const BACK_TEMPLATE_URL = "/api/passport-template/image";
 
 /** Finished per-product back labels, keyed by product slug (file name = slug). */
 export const PRODUCT_BACK_URLS: Record<string, string> = {
