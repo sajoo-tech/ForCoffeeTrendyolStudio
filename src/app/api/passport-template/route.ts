@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 const BUCKET = "forcoffee-studio-media";
 const OBJECT_PATH = "for-coffee/passport-fixed-template.png";
-const SOURCE_URL = "https://d2jqrm6oza8nb6.cloudfront.net/datasets/8ad730c5-b4f1-4d48-8b2b-d3c23af91e7f.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiMGExZWVlNzI2NGM4MWQxYiIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NzU3NTI4Mn0.AdPrFt8hIViMQG2DA82hJTAaFhhtdw0IZU4M_fIb18o";
+const SOURCE_URL = "https://d2jqrm6oza8nb6.cloudfront.net/datasets/4b0d7eb2-fd1a-4493-840d-05742a9cbc71.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiYTVlYTJhZGZjYmJkMTNhMSIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NzkzNTgzOX0.kCOl2WQ6z6Uqxuwv5FIiBCLOx1xbhv9E7tt_Wl7Rgwo";
 
 const config = () => {
   const url = process.env.STUDIO_SYNC_SUPABASE_URL;
