@@ -152,7 +152,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
         <nav className="ml-auto flex flex-wrap gap-1">
           
           {([["design", "Tasarım"], ["passport", "Pasaport"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"], ["video", "Ürün Videosu"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
+            <button key={k} onClick={() => { setTab(k); if (typeof window !== "undefined" && window.innerWidth < 1024) document.getElementById("studio-tools-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
           ))}
         </nav>
         <button onClick={s.saveNow} title="Kaydet (Ctrl+S)" className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:opacity-90"><Save className="h-4 w-4" />Kaydet{s.dirty ? " •" : ""}</button>
@@ -244,7 +244,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
         </section>
 
         {/* Right panel */}
-        <aside className="space-y-4">
+        <aside id="studio-tools-panel" className="space-y-4 scroll-mt-24">
           {tab === "design" && (
             <>
               <div className={card}>
