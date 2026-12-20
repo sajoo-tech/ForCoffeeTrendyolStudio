@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const BUCKET = "forcoffee-studio-media";
-const OBJECT_PATH = "for-coffee/passport-fixed-template.png";
+const OBJECT_PATH = "for-coffee/passport-fixed-template-v2.png";
 const SOURCE_URL = "https://d2jqrm6oza8nb6.cloudfront.net/datasets/4b0d7eb2-fd1a-4493-840d-05742a9cbc71.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiYTVlYTJhZGZjYmJkMTNhMSIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NzkzNTgzOX0.kCOl2WQ6z6Uqxuwv5FIiBCLOx1xbhv9E7tt_Wl7Rgwo";
 
 const config = () => {
