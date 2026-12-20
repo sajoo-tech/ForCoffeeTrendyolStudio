@@ -91,7 +91,7 @@ export function tasteProfileLayers(): TextLayer[] {
 
 export const ASPECT_2_3 = 1333 / 2000;
 
-export const BACK_TEMPLATE_ASPECT = 1374 / 1920;
+export const BACK_TEMPLATE_ASPECT = 1200 / 1800;
 
 /** Equal full-width rows separate captions from values instead of squeezing long text into a narrow column. */
 export function originInfoLayers(): TextLayer[] {
@@ -122,26 +122,15 @@ export function levelLayers(): ImageLayer[] {
 
 /** The fixed 1367 × 1920 For Coffee back label and its editable product fields. */
 export function backLabelDesign(templateUrl = BACK_TEMPLATE_URL): Design {
-  const grindRows: [string, number][] = [
-    ["cekirdek", 0.376],
-    ["espresso", 0.4075],
-    ["moka", 0.438],
-    ["filtre", 0.4685],
-    ["french", 0.499],
-  ];
   const layers: Layer[] = [
     imageLayer({ name: "Arka etiket şablonu", src: templateUrl, x: 0, y: 0, w: 1, h: 1, fit: "fill", locked: true }),
-    textLayer({ name: "Ürün adı", text: "{name}", x: 0.055, y: 0.143, w: 0.89, h: 0.052, ...PRODUCT_NAME_STYLE, color: "#17233B" }),
-    textLayer({ name: "Ürün türü", text: "{kind}", x: 0.25, y: 0.254, w: 0.5, h: 0.03, fontFamily: "Montserrat", fontSize: 0.019, weight: "700", align: "center", color: "#17233B", lineHeight: 1 }),
-    ...tasteProfileLayers(),
-    ...grindRows.map(([k, c]) => textLayer({ name: `Öğütme ✓ ${k}`, text: `{check:${k}}`, x: 0.679, y: c - 0.011, w: 0.03, h: 0.022, fontSize: 0.023, weight: "700", align: "center", fontFamily: "Arial" })),
-    ...originInfoLayers(),
-    ...originCaptionLayers(),
-    { ...field("roast", "Kavurma tarihi", 0.176, 0.65, "{roast}"), w: 0.233, h: 0.03, align: "center" },
-    { ...field("tett", "T.E.T.T.", 0.176, 0.712, "{tett}"), w: 0.233, h: 0.03, align: "center" },
-    { ...field("lot", "Lot / Parti", 0.685, 0.654, "{lot}"), w: 0.231, h: 0.03, align: "center" },
-    { ...field("cert", "Sertifika", 0.687, 0.716, "{cert}"), w: 0.231, h: 0.03, align: "center" },
-    ...levelLayers(),
+    ...[410, 477, 544, 611].map((py, n) => textLayer({ name: `Tat notu ${n + 1}`, text: `{taste${n + 1}}`, x: 0.048, y: py / 1800 - 0.012, w: 0.37, h: 0.025, fontSize: 0.018, weight: "700", color: "#171717" })),
+    ...([["Ülke","{origin}",405],["Bölge","{region}",463],["Rakım","{altitude}",520],["Çeşit","{variety}",577],["Yöntem","{process}",635]] as const).map(([name,text,py]) =>
+      textLayer({ name: `Menşei · ${name}`, text, x: 0.61, y: py / 1800 - 0.012, w: 0.34, h: 0.025, fontFamily: "Montserrat", fontSize: 0.018, weight: "700", color: "#171717" })),
+    ...([["roast","Kavrulma Tarihi",0.03,1305,0.23],["tett","S.K.T.",0.29,1305,0.20],["lot","Lot No",0.54,1305,0.19],["cert","Sertifika No",0.79,1305,0.18]] as const).map(([role,name,x,py,w]) =>
+      textLayer({ name, role, text: `{${role}}`, x, y: py / 1800 - 0.01, w, h: 0.03, fontSize: 0.018, weight: "700", color: "#171717", align: "center" })),
+    ...([["roast",[226,266,306,346,386],818],["acidity",[620,660,700,740,780],818],["body",[956,996,1036,1076,1116],818]] as const).flatMap(([key,xs,py]) =>
+      xs.map((x,i) => imageLayer({ name: `Seviye · ${key} ${i+1}`, src: `rating:${key}:${i+1}`, x: x/1200-0.009, y: py/1800-0.009, w: 0.018, h: 0.018, fit: "fill", locked: true }))),
   ];
   return { aspect: BACK_TEMPLATE_ASPECT, layers };
 }
