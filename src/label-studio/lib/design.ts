@@ -130,7 +130,7 @@ export function backLabelDesign(templateUrl = BACK_TEMPLATE_URL): Design {
     ...([["roast","Kavrulma Tarihi",0.03,1305,0.23],["tett","S.K.T.",0.29,1305,0.20],["lot","Lot No",0.54,1305,0.19],["cert","Sertifika No",0.79,1305,0.18]] as const).map(([role,name,x,py,w]) =>
       textLayer({ name, role, text: `{${role}}`, x, y: py / 1800 - 0.01, w, h: 0.03, fontSize: 0.018, weight: "700", color: "#171717", align: "center" })),
     ...([["roast",[226,266,306,346,386],818],["acidity",[620,660,700,740,780],818],["body",[956,996,1036,1076,1116],818]] as const).flatMap(([key,xs,py]) =>
-      xs.map((x,i) => imageLayer({ name: `Seviye · ${key} ${i+1}`, src: `rating:${key}:${i+1}`, x: x/1200-0.009, y: py/1800-0.009, w: 0.018, h: 0.018, fit: "fill", locked: true }))),
+      xs.map((x,i) => textLayer({ name: `Seviye · ${key} ${i+1}`, text: `{${key}Mark${i+1}}`, x: x/1200-0.012, y: py/1800-0.012, w: 0.024, h: 0.024, fontSize: 0.021, weight: "700", align: "center", color: "#171717", locked: true }))),
   ];
   return { aspect: BACK_TEMPLATE_ASPECT, layers };
 }
