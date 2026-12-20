@@ -327,6 +327,15 @@ function upgradeWorkbookPassport(s: StudioState): StudioState {
   return next;
 }
 
+const USER_FIXED_PASSPORT_KEY = "forcoffee.upgrade.user-fixed-passport-artwork.2026-12-21.v1";
+function upgradeUserFixedPassport(s: StudioState): StudioState {
+  if (localStorage.getItem(USER_FIXED_PASSPORT_KEY)) return s;
+  const next = upgradeProductPassport(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(USER_FIXED_PASSPORT_KEY, "1");
+  return next;
+}
+
 const PRODUCT_PASSPORT_UPGRADE_KEY = "forcoffee.upgrade.fixed-product-passport.2026-12-14.v8";
 function upgradeFixedProductPassport(s: StudioState): StudioState {
   if (localStorage.getItem(PRODUCT_PASSPORT_UPGRADE_KEY)) return s;
@@ -361,7 +370,7 @@ export function StudioProvider({ children, products = [] }: { children: ReactNod
         s = raw ? mergeSaved(JSON.parse(raw)) : await migrateLegacy(initialState());
         s = upgradeToSingleFixedTemplate(upgradeFrontImages(repairTaste(upgradeTaste4(upgradeBackSrc(upgradeDateSize(upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))))))))));
         s = upgradeOriginTypography(s);
-        s = upgradeWorkbookPassport(upgradeFixedProductPassport(upgradeProductBacks(s)));
+        s = upgradeUserFixedPassport(upgradeWorkbookPassport(upgradeFixedProductPassport(upgradeProductBacks(s))));
       } catch {
         s = initialState();
       }
