@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Undo2, Redo2, Plus, Package, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video, CheckCircle2, AlertCircle, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import { Undo2, Redo2, Plus, Package, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video, CheckCircle2, AlertCircle, ZoomIn, ZoomOut, Maximize2, FileSpreadsheet, Download, Upload, ShieldCheck } from "lucide-react";
 import { useProducts, useStudio } from "../label-studio/store";
 import { LabelCanvas, SheetPreview } from "../label-studio/components/LabelCanvas";
 import { BatchSelection } from "../label-studio/components/BatchSelection";
@@ -24,6 +24,23 @@ const btn = "inline-flex items-center gap-1.5 rounded-md border border-border bg
 const gold = "inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40";
 const card = "rounded-xl border border-border bg-card p-4 shadow-sm";
 const lbl = "flex flex-col gap-1 text-xs font-medium text-muted-foreground";
+const downloadText = (filename: string, content: string, type = "text/plain;charset=utf-8") => {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+};
+const csvCell = (value: unknown) => {
+  let text = String(value ?? "");
+  if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+};
+
 
 /** Number box that keeps what you type (empty, "-", "0,5"…) and only sends valid numbers. */
 function Num({ label, value, onChange, step = 1 }: { label: string; value: number; onChange: (v: number) => void; step?: number }) {
@@ -143,6 +160,49 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
     const catalogImages = (p.trendyol?.variants ?? []).flatMap((variant: any) => Array.isArray(variant.images) ? variant.images : []);
     const catalogUrl = catalogImages.map((image: any) => typeof image === "string" ? image : image?.url ?? image?.imageUrl ?? image?.src).find((url: any) => typeof url === "string" && /^https?:\/\//i.test(url));
     return catalogUrl || resolveSrc({ src: "product:front" }, p, s.mediaUrls);
+  };
+
+  const exportProductCsv = () => {
+    const headers = ["Ürün", "Slug", "Menşei", "Bölge", "Rakım", "Çeşit", "Yöntem", "Tat 1", "Tat 2", "Tat 3", "Tat 4", "Kavrum", "Asidite", "Gövde", "Kavurma Tarihi", "T.E.T.T.", "Lot No", "Sertifika No", "Gramaj", "Öğütüm"];
+    const rows = products.map((p) => [
+      p.info.name, p.info.slug, p.info.origin, p.info.region, p.info.altitude, p.info.variety, p.info.process,
+      ...tasteLines(p.info), p.levels?.roast, p.levels?.acidity, p.levels?.body, p.roast, p.tett, p.lot, p.cert, p.info.weight,
+      GRINDS.filter((g) => p.grinds.includes(g.key)).map((g) => g.label).join(" / "),
+    ]);
+    const csv = "\\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\\r\\n");
+    downloadText("for-coffee-urun-pasaportlari.csv", csv, "text/csv;charset=utf-8");
+    toast.success("Ürün pasaportları CSV olarak dışa aktarıldı.");
+  };
+  const exportProductBackup = () => {
+    if (!product) return;
+    downloadText(`${product.info.slug}-pasaport-yedek.json`, JSON.stringify({
+      version: 1, exportedAt: new Date().toISOString(),
+      product: { info: product.info, levels: product.levels, roast: product.roast, lot: product.lot, cert: product.cert, grinds: product.grinds, frontOverride: product.frontOverride },
+    }, null, 2), "application/json;charset=utf-8");
+    toast.success("Ürün yedeği indirildi.");
+  };
+  const importProductBackup = async (file?: File) => {
+    if (!file || !product) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const item = parsed?.product;
+      if (parsed?.version !== 1 || !item?.info || item.info.slug !== product.info.slug) {
+        throw new Error("Yedek dosyası seçili ürünle eşleşmiyor veya desteklenmiyor.");
+      }
+      const patch: Partial<ProductState> = {
+        info: { ...product.info, ...item.info },
+        ...(item.levels ? { levels: item.levels } : {}),
+        ...(typeof item.roast === "string" ? { roast: item.roast } : {}),
+        ...(typeof item.lot === "string" ? { lot: item.lot } : {}),
+        ...(typeof item.cert === "string" ? { cert: item.cert } : {}),
+        ...(Array.isArray(item.grinds) ? { grinds: item.grinds } : {}),
+        ...(typeof item.frontOverride === "string" ? { frontOverride: item.frontOverride } : {}),
+      };
+      s.updateProduct(product.info.slug, patch);
+      toast.success("Ürün bilgileri yedekten geri yüklendi. Tasarım katmanları değiştirilmedi.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Yedek dosyası okunamadı.");
+    }
   };
   const submitVideo = async () => {
     const contentId = Number(videoContentId.trim());
@@ -313,7 +373,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                   <div className="flex items-center gap-2">
                     <input className={inp} value={layer.name} onChange={(e) => patch({ name: e.target.value })} />
                     <button className={btn} aria-label="Çoğalt" onClick={() => add({ ...structuredClone(layer), id: uid(), x: layer.x + 0.02, y: layer.y + 0.02, locked: false })}><Copy className="h-4 w-4" /></button>
-                    <button className={btn} aria-label="Sil" onClick={() => { setLayers(design.layers.filter((l) => l.id !== layer.id)); setSel(null); }}><Trash2 className="h-4 w-4" /></button>
+                    <button className={btn} aria-label="Sil" disabled={layer.locked} title={layer.locked ? "Kilitli katman silinemez" : "Katmanı sil"} onClick={() => { if (!layer.locked) { setLayers(design.layers.filter((l) => l.id !== layer.id)); setSel(null); } }}><Trash2 className="h-4 w-4" /></button>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <Num label="Sol %" step={0.5} value={layer.x * 100} onChange={(v) => patch({ x: v / 100 })} />
@@ -390,6 +450,11 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
           {tab === "passport" && product && (
             <div className={`${card} space-y-3`}>
               <h3 className="font-display font-semibold">Sabit ürün pasaportu</h3>
+              <div className="grid grid-cols-2 gap-2">
+                <button className={btn} onClick={exportProductCsv}><FileSpreadsheet className="h-4 w-4" />Tüm ürünleri CSV aktar</button>
+                <button className={btn} onClick={exportProductBackup}><Download className="h-4 w-4" />Ürün yedeği indir</button>
+              </div>
+              <p className="text-[11px] text-muted-foreground">CSV dışa aktarımı bütün ürünlerin pasaport verilerini Excel'de açılabilir biçimde indirir.</p>
               <div className="rounded-lg border border-border p-3">
                 <div className="mb-2 flex items-center justify-between gap-2"><span className="text-sm font-semibold">Baskı hazırlık kontrolü</span><span className={`text-sm font-bold ${readiness.length ? "text-amber-600" : "text-emerald-600"}`}>{readinessScore}%</span></div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${readiness.length ? "bg-amber-500" : "bg-emerald-600"}`} style={{ width: `${readinessScore}%` }} /></div>
@@ -425,6 +490,10 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
             <>
               <div className={`${card} space-y-2`}>
                 <h3 className="font-display font-semibold">{product.info.name}</h3>
+                <div className="grid grid-cols-2 gap-2 rounded-lg border border-border p-2">
+                  <button className={btn} onClick={exportProductBackup}><Download className="h-4 w-4" />JSON yedeği indir</button>
+                  <label className={btn + " cursor-pointer justify-center"}><Upload className="h-4 w-4" />Yedekten geri yükle<input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void importProductBackup(e.target.files?.[0]); e.currentTarget.value = ""; }} /></label>
+                </div>
                 {(["name", "subtitle", "category", "code", "origin", "region", "altitude", "variety", "process", "roastLevel", "body", "acidity", "aroma", "balance", "finish", "notes", "weight"] as const).map((k) => {
                   const multiline = k === "aroma" || k === "notes";
                   return (
