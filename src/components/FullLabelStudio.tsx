@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Undo2, Redo2, Plus, Package, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video } from "lucide-react";
+import { Undo2, Redo2, Plus, Package, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video, CheckCircle2, AlertCircle, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import { useProducts, useStudio } from "../label-studio/store";
 import { LabelCanvas, SheetPreview } from "../label-studio/components/LabelCanvas";
 import { BatchSelection } from "../label-studio/components/BatchSelection";
@@ -78,6 +78,8 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const [videoBusy, setVideoBusy] = useState(false);
   useEffect(() => { setPreparedPdf(null); }, [s.state, s.mediaUrls]);
   const [w, setW] = useState(380);
+  const [zoom, setZoom] = useState(100);
+  const [showIncomplete, setShowIncomplete] = useState(false);
   useEffect(() => {
     const f = () => setW(Math.min(420, window.innerWidth - 48));
     f();
@@ -110,7 +112,21 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const move = (i: number, d: number) => { const a = [...design.layers]; const j = i + d; const from = a[i]; const to = a[j]; if (!from || !to) return; a[i] = to; a[j] = from; setLayers(a); };
   const missing = missingImages(design, product, s.mediaUrls);
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn(); } catch (e) { toast.error(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
-  const filtered = products.filter((p) => p.info.name.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")));
+  const productIssues = (p: ProductState) => [
+    ...(!p.info.origin.trim() ? ["Menşei"] : []),
+    ...(!p.info.region.trim() ? ["Bölge"] : []),
+    ...(!p.info.altitude.trim() ? ["Rakım"] : []),
+    ...(!p.info.variety.trim() ? ["Çeşit"] : []),
+    ...(!p.info.process.trim() ? ["İşleme yöntemi"] : []),
+    ...(tasteLines(p.info).filter(Boolean).length < 4 ? ["4 tat notu"] : []),
+    ...(!p.roast ? ["Kavurma tarihi"] : []),
+    ...(!p.tett ? ["S.K.T."] : []),
+    ...(!p.lot.trim() ? ["Lot No"] : []),
+  ];
+  const readiness = product ? productIssues(product) : [];
+  const readinessTotal = 9;
+  const readinessScore = Math.round(((readinessTotal - readiness.length) / readinessTotal) * 100);
+  const filtered = products.filter((p) => p.info.name.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")) && (!showIncomplete || productIssues(p).length > 0));
   const productThumbnail = (p: ProductState) => {
     const catalogImages = (p.trendyol?.variants ?? []).flatMap((variant: any) => Array.isArray(variant.images) ? variant.images : []);
     const catalogUrl = catalogImages.map((image: any) => typeof image === "string" ? image : image?.url ?? image?.imageUrl ?? image?.src).find((url: any) => typeof url === "string" && /^https?:\/\//i.test(url));
@@ -146,24 +162,24 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground">
+      <header className="sticky top-0 z-30 flex flex-col gap-2 bg-sidebar px-3 py-3 text-sidebar-foreground sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
         <span className="grid h-9 w-9 place-items-center rounded-md bg-primary font-display font-bold text-primary-foreground">FC</span>
         <div className="leading-tight"><div className="font-display text-lg font-bold tracking-wide">FOR COFFEE</div><div className="text-[10px] tracking-[0.25em] text-sidebar-primary">ETİKET STÜDYOSU</div></div>
-        <nav className="ml-auto flex flex-wrap gap-1">
+        <nav aria-label="Etiket stüdyosu bölümleri" className="order-3 -mx-1 flex w-[calc(100%+0.5rem)] gap-1 overflow-x-auto whitespace-nowrap px-1 pb-1 sm:order-none sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible">
           
           {([["design", "Tasarım"], ["passport", "Pasaport"], ["product", "Ürün & Şablon"], ["media", "Görseller"], ["print", "Baskı"], ["video", "Ürün Videosu"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => { setTab(k); if (typeof window !== "undefined" && window.innerWidth < 1024) document.getElementById("studio-tools-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`rounded-md px-3 py-1.5 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
+            <button key={k} onClick={() => { setTab(k); if (typeof window !== "undefined" && window.innerWidth < 1024) document.getElementById("studio-tools-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`flex-none rounded-md px-3 py-2 text-sm ${tab === k ? "bg-primary text-primary-foreground" : "hover:bg-sidebar-accent"}`}>{l}</button>
           ))}
         </nav>
-        <button onClick={s.saveNow} title="Kaydet (Ctrl+S)" className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:opacity-90"><Save className="h-4 w-4" />Kaydet{s.dirty ? " •" : ""}</button>
-        <span className="text-xs text-sidebar-foreground/70">{s.savedAt ? `Kaydedildi ${new Date(s.savedAt).toLocaleTimeString("tr")}` : "Otomatik kayıt açık"}</span>
+        <button onClick={s.saveNow} title="Kaydet (Ctrl+S)" className="flex items-center justify-center gap-1.5 self-start rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 sm:self-auto"><Save className="h-4 w-4" />Kaydet{s.dirty ? " •" : ""}</button>
+        <span role="status" aria-live="polite" className="text-xs text-sidebar-foreground/70">{s.dirty ? "Kaydedilmemiş değişiklik var" : s.savedAt ? `Son kayıt ${new Date(s.savedAt).toLocaleTimeString("tr")}` : "Otomatik kayıt açık"}</span>
       </header>
 
       <main className="mx-auto grid max-w-7xl gap-4 p-4 lg:grid-cols-[260px_1fr_320px]">
         {/* Products */}
         <aside className={card}>
           <div className="mb-2 flex items-center gap-2"><Search className="h-4 w-4 text-muted-foreground" /><input className={inp} placeholder="Ürün ara…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <ul className="max-h-[60vh] space-y-1 overflow-auto">
+          <div className="mb-2 flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">{filtered.length} / {products.length} ürün</span><button className="text-xs underline" onClick={() => setShowIncomplete((v) => !v)}>{showIncomplete ? "Tüm ürünler" : "Eksik bilgileri göster"}</button></div><ul className="max-h-[45vh] space-y-1 overflow-auto lg:max-h-[60vh]">
             {filtered.map((p) => {
               const miss = missingImages(p.design, p, s.mediaUrls).length > 0;
               return (
@@ -173,7 +189,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
                       {productThumbnail(p) ? <img src={productThumbnail(p)} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Package className="h-5 w-5 text-muted-foreground" />}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{p.info.name}</span>
-                    {miss && <span className="ml-1 rounded bg-destructive px-1 text-[10px] text-destructive-foreground">eksik</span>}
+                    {(miss || productIssues(p).length > 0) && <span className="ml-1 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] text-destructive">{productIssues(p).length || "görsel"} eksik</span>}
                   </button>
                 </li>
               );
@@ -230,7 +246,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
               onDragOver={(e) => e.preventDefault()}
               onDrop={async (e) => { e.preventDefault(); const items = await s.addFiles(e.dataTransfer.files); items.forEach((m) => add(imageLayer({ name: m.name, src: `media:${m.id}`, x: 0.3, y: 0.3, w: 0.4, h: 0.4 * (m.height / m.width) * design.aspect }))); }}
             >
-              <LabelCanvas design={design} product={product} width={w} selectedId={sel} onSelect={setSel}
+              <LabelCanvas design={design} product={product} width={Math.round(w * zoom / 100)} selectedId={sel} onSelect={setSel}
                 onMove={(id, dx, dy, start) => { if (start) s.beginChange(t); s.setDesign(t, { ...design, layers: design.layers.map((l) => (l.id === id ? { ...l, x: l.x + dx, y: l.y + dy } : l)) }, { history: false }); }} />
             </div>
           )}
@@ -240,6 +256,12 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
               <button className="font-semibold underline" onClick={() => { setSel(missing[0]?.id ?? null); setTab("media"); }}>Düzelt</button>
             </div>
           )}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button className={btn} aria-label="Önizlemeyi küçült" onClick={() => setZoom((v) => Math.max(60, v - 10))}><ZoomOut className="h-4 w-4" /></button>
+            <span className="min-w-12 text-center text-xs tabular-nums">{zoom}%</span>
+            <button className={btn} aria-label="Önizlemeyi büyüt" onClick={() => setZoom((v) => Math.min(140, v + 10))}><ZoomIn className="h-4 w-4" /></button>
+            <button className={btn} onClick={() => setZoom(100)}><Maximize2 className="h-4 w-4" /> Sığdır</button>
+          </div>
           <p className="text-xs text-muted-foreground">Nesneleri sürükleyin · görselleri etiketin üzerine bırakın · Ctrl+Z / Ctrl+Y · Delete</p>
         </section>
 
@@ -356,6 +378,12 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
           {tab === "passport" && product && (
             <div className={`${card} space-y-3`}>
               <h3 className="font-display font-semibold">Sabit ürün pasaportu</h3>
+              <div className="rounded-lg border border-border p-3">
+                <div className="mb-2 flex items-center justify-between gap-2"><span className="text-sm font-semibold">Baskı hazırlık kontrolü</span><span className={`text-sm font-bold ${readiness.length ? "text-amber-600" : "text-emerald-600"}`}>{readinessScore}%</span></div>
+                <div className="h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${readiness.length ? "bg-amber-500" : "bg-emerald-600"}`} style={{ width: `${readinessScore}%` }} /></div>
+                {readiness.length ? <div className="mt-2 space-y-1 text-xs text-muted-foreground">{readiness.map((item) => <div key={item} className="flex items-center gap-1.5"><AlertCircle className="h-3.5 w-3.5 text-amber-600" />{item} eksik</div>)}</div> : <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" />Pasaport alanları baskıya hazır.</div>}
+                <p className="mt-2 text-[10px] text-muted-foreground">Kontrol yalnızca veri doluluğunu ölçer; sertifika ve menşei belgelerinin doğruluğunu onaylamaz.</p>
+              </div>
               <p className="text-sm text-muted-foreground">Bu şablon tüm kahvelerde aynıdır. Ürün seçildiğinde menşei, tat profili, öğütüm ve üretim bilgileri seçili üründen otomatik doldurulur.</p>
               <div className="space-y-2 text-sm">
                 <div><span className="text-muted-foreground">Ürün</span><div className="font-semibold">{product.info.name}</div></div>
