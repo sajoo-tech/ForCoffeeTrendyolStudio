@@ -169,7 +169,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
       ...tasteLines(p.info), p.levels?.roast, p.levels?.acidity, p.levels?.body, p.roast, p.tett, p.lot, p.cert, p.info.weight,
       GRINDS.filter((g) => p.grinds.includes(g.key)).map((g) => g.label).join(" / "),
     ]);
-    const csv = "\\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\\r\\n");
+    const csv = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
     downloadText("for-coffee-urun-pasaportlari.csv", csv, "text/csv;charset=utf-8");
     toast.success("Ürün pasaportları CSV olarak dışa aktarıldı.");
   };
