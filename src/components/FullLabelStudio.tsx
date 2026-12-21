@@ -80,6 +80,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const [w, setW] = useState(380);
   const [zoom, setZoom] = useState(100);
   const [showIncomplete, setShowIncomplete] = useState(false);
+  const [mediaQuery, setMediaQuery] = useState("");
   useEffect(() => {
     const f = () => setW(Math.min(420, window.innerWidth - 48));
     f();
@@ -94,10 +95,21 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); s.saveNow(); return; }
-      if ((e.target as HTMLElement).closest("input,textarea,select")) return;
+      if ((e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true]")) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "0") { e.preventDefault(); setZoom(100); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d" && sel && design) {
+        e.preventDefault();
+        const selected = design.layers.find((l) => l.id === sel);
+        if (selected) { const copy = { ...structuredClone(selected), id: uid(), name: `${selected.name} kopya`, x: Math.min(0.95, selected.x + 0.02), y: Math.min(0.95, selected.y + 0.02), locked: false }; s.setDesign(t, { ...design, layers: [...design.layers, copy] }); setSel(copy.id); }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) s.redo(); else s.undo(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); s.redo(); }
-      if ((e.key === "Delete" || e.key === "Backspace") && sel && design) { s.setDesign(t, { ...design, layers: design.layers.filter((l) => l.id !== sel) }); setSel(null); }
+      if (e.key === "Escape") { setSel(null); return; }
+      if ((e.key === "Delete" || e.key === "Backspace") && sel && design) {
+        const selected = design.layers.find((l) => l.id === sel);
+        if (selected && !selected.locked) { e.preventDefault(); s.setDesign(t, { ...design, layers: design.layers.filter((l) => l.id !== sel) }); setSel(null); }
+      }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -262,7 +274,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
             <button className={btn} aria-label="Önizlemeyi büyüt" onClick={() => setZoom((v) => Math.min(140, v + 10))}><ZoomIn className="h-4 w-4" /></button>
             <button className={btn} onClick={() => setZoom(100)}><Maximize2 className="h-4 w-4" /> Sığdır</button>
           </div>
-          <p className="text-xs text-muted-foreground">Nesneleri sürükleyin · görselleri etiketin üzerine bırakın · Ctrl+Z / Ctrl+Y · Delete</p>
+          <p className="text-xs text-muted-foreground">Nesneleri sürükleyin · görselleri etiketin üzerine bırakın · Ctrl+Z / Ctrl+Y · Ctrl+D çoğalt · Delete · Ctrl+0 sığdır</p>
         </section>
 
         {/* Right panel */}
@@ -489,13 +501,15 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
           )}
           {tab === "media" && (
             <div className={`${card} space-y-3`}>
+              <div className="flex items-center justify-between gap-2"><h3 className="font-display font-semibold">Görsel kütüphanesi</h3><span className="text-xs text-muted-foreground">{s.media.length} dosya</span></div>
+              <label className={lbl}>Kütüphanede ara<input className={inp} value={mediaQuery} onChange={(e) => setMediaQuery(e.target.value)} placeholder="Dosya adına göre filtrele…" /></label>
               <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-primary/60 p-5 text-center text-sm" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void s.addFiles(e.dataTransfer.files); }}>
                 <Plus className="h-6 w-6 text-primary" /><strong>Görselleri buraya bırakın veya seçin</strong><span className="text-xs text-muted-foreground">PNG, JPG, WEBP, SVG · çoklu · telefon kamerası</span>
                 <input type="file" multiple accept={ACCEPT_ATTR} className="hidden" onChange={(e) => { if (e.target.files) void s.addFiles(e.target.files); e.target.value = ""; }} />
               </label>
               {!s.media.length && <p className="text-sm text-muted-foreground">Kütüphane boş.</p>}
               <div className="grid grid-cols-2 gap-2">
-                {s.media.map((m) => (
+                {s.media.filter((m) => m.name.toLocaleLowerCase("tr").includes(mediaQuery.toLocaleLowerCase("tr"))).map((m) => (
                   <div key={m.id} className="rounded-md border border-border p-1 text-xs">
                     <img src={s.mediaUrls[m.id]} alt={m.name} className="h-20 w-full rounded object-contain" />
                     <div className="truncate">{m.name}</div>
