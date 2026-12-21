@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Undo2, Redo2, Plus, Package, Type, ImagePlus, Trash2, Eye, EyeOff, Lock, Unlock, ChevronUp, ChevronDown, FileDown, Printer, ImageDown, Copy, Flag, Star, Search, Save, Video, CheckCircle2, AlertCircle, ZoomIn, ZoomOut, Maximize2, FileSpreadsheet, Download, Upload, ShieldCheck } from "lucide-react";
 import { useProducts, useStudio } from "../label-studio/store";
@@ -95,14 +95,26 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
   const [videoBusy, setVideoBusy] = useState(false);
   useEffect(() => { setPreparedPdf(null); }, [s.state, s.mediaUrls]);
   const [w, setW] = useState(380);
+  const stageRef = useRef<HTMLElement>(null);
+  const [stageWidth, setStageWidth] = useState(380);
   const [zoom, setZoom] = useState(100);
   const [showIncomplete, setShowIncomplete] = useState(false);
   const [mediaQuery, setMediaQuery] = useState("");
   useEffect(() => {
-    const f = () => setW(Math.min(420, window.innerWidth - 48));
+    const f = () => setW(Math.max(240, Math.min(420, window.innerWidth - 48)));
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
+  }, []);
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width && Number.isFinite(width)) setStageWidth(width);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   const t = s.state.target;
@@ -270,7 +282,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
         </aside>
 
         {/* Stage */}
-        <section className="flex flex-col items-center gap-3">
+        <section ref={stageRef} className="min-w-0 flex flex-col items-center gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button className={btn} disabled={!s.canUndo} onClick={s.undo}><Undo2 className="h-4 w-4" />Geri</button>
             <button className={btn} disabled={!s.canRedo} onClick={s.redo}><Redo2 className="h-4 w-4" />İleri</button>
@@ -332,7 +344,7 @@ export default function FullLabelStudio({ initialTab = "design" }: { initialTab?
             <button className={btn} aria-label="Önizlemeyi küçült" onClick={() => setZoom((v) => Math.max(60, v - 10))}><ZoomOut className="h-4 w-4" /></button>
             <span className="min-w-12 text-center text-xs tabular-nums">{zoom}%</span>
             <button className={btn} aria-label="Önizlemeyi büyüt" onClick={() => setZoom((v) => Math.min(140, v + 10))}><ZoomIn className="h-4 w-4" /></button>
-            <button className={btn} onClick={() => setZoom(100)}><Maximize2 className="h-4 w-4" /> Sığdır</button>
+            <button className={btn} onClick={() => setZoom(Math.max(60, Math.min(140, Math.floor(((stageWidth - 24) / w) * 100))))}><Maximize2 className="h-4 w-4" /> Sığdır</button>
           </div>
           <p className="text-xs text-muted-foreground">Nesneleri sürükleyin · görselleri etiketin üzerine bırakın · Ctrl+Z / Ctrl+Y · Ctrl+D çoğalt · Delete · Ctrl+0 sığdır</p>
         </section>
