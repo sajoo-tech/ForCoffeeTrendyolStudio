@@ -71,6 +71,33 @@ export function upgradeProductBackLabels(s: StudioState): StudioState {
   return { ...s, products, templates, updatedAt: Date.now() };
 }
 
+/** One-time migration: apply the newly supplied fixed passport image and complete workbook data to every product. */
+export function upgradeLatestFixedPassport(s: StudioState): StudioState {
+  const base = backLabelDesign(BACK_TEMPLATE_URL);
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
+    const row = productSheet[slug as keyof typeof productSheet];
+    const { lot: rowLot, cert: rowCert, levels: rowLevels, ...rowInfo } = row ?? {};
+    return [slug, {
+      ...p,
+      info: { ...p.info, ...rowInfo, weight: p.info.weight || "250 g" },
+      levels: rowLevels ? { ...p.levels, ...rowLevels } : p.levels,
+      roast: "",
+      tett: "",
+      tettManual: false,
+      shelfLifeMonths: 12,
+      lot: rowLot || p.lot || passportIdentifiers(slug).lot,
+      cert: rowCert || p.cert || passportIdentifiers(slug).cert,
+      templateId: "tpl-back",
+      design: cloneDesign(base),
+      updatedAt: Date.now(),
+    }];
+  }));
+  const templates = s.templates.map((template) => template.id === "tpl-back"
+    ? { ...template, name: "Ürün Pasaportu — Sabit Altın Şablon", design: cloneDesign(base), updatedAt: Date.now() }
+    : template);
+  return { ...s, products, templates, target: s.target.kind === "product" ? s.target : { kind: "template", id: "tpl-back" }, updatedAt: Date.now() };
+}
+
 /** One-time migration: enforce the fixed passport artwork and unique product references for every existing coffee. */
 export function upgradeProductPassport(s: StudioState): StudioState {
   const base = backLabelDesign(BACK_TEMPLATE_URL);
